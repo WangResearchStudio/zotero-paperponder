@@ -1,7 +1,8 @@
 (function (root) {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
   const NS = "http://www.w3.org/1999/xhtml";
-  function bindForm(panel, bridge, api, notice) {
+  function bindForm(panel, bridge, api, notice, previous) {
     const doc = panel.ownerDocument;
     const win = doc.defaultView;
     const saved = bridge.getConfig();
@@ -122,21 +123,30 @@
 .zpa-dock-host .zpa-dock .zpa-settings button[data-btn="remove"]{color:#ffa1ad!important}
 }
 `);
+    const lang = root.ZPA.i18n;
+    const languageRow = add(panel, "label", {class:"zpa-api-field"}, lang.label);
+    const language = add(languageRow, "select", {"data-setting":"language","aria-label":lang.label,style:"width:100%;margin-top:4px"});
+    for (const [value, label] of lang.options) add(language,"option",{value},label);
+    language.value=lang.choice;
+    language.onchange=()=> {
+      try { lang.select(language.value); }
+      catch (_) { language.value=lang.choice; show(T("Zotero 偏好设置写入失败，请重新保存"), "error"); }
+    };
     const form = add(panel, "div", { class: "zpa-api-form" });
-    add(form, "div", { class: "zpa-help" }, "使用 OpenAI 兼容接口。先填 HTTPS 基础地址（不含密钥或签名），再输入密钥，助手会向下方域名请求模型列表。");
+    add(form, "div", { class: "zpa-help" }, T("使用 OpenAI 兼容接口。先填 HTTPS 基础地址（不含密钥或签名），再输入密钥，助手会向下方域名请求模型列表。"));
     function field(title, name, placeholder, type = "text") {
       const label = add(form, "label", { class: "zpa-api-field" }, title);
       return add(label, "input", { "data-setting": name, type, placeholder, autocomplete: "off", spellcheck: "false" });
     }
-    const provider = field("供应商名称（可选）", "provider", "openai-compatible");
+    const provider = field(T("供应商名称（可选）"), "provider", "openai-compatible");
     provider.value = saved.provider || "openai-compatible";
-    const base = field("API 地址", "baseUrl", "https://api.example.com/v1", "url");
+    const base = field(T("API 地址"), "baseUrl", "https://api.example.com/v1", "url");
     base.value = saved.baseUrl || "";
     const originText = add(form, "div", { class: "zpa-help" });
-    const key = field("API 密钥", "apiKey", "请输入密钥", "password");
-    const label = add(form, "label", { class: "zpa-api-field" }, "模型");
-    const select = add(label, "select", { "data-setting": "model", "aria-label": "选择模型" });
-    const custom = add(form, "input", { "data-setting": "customModel", "aria-label": "自定义模型 ID", placeholder: "输入服务商提供的模型 ID", autocomplete: "off" });
+    const key = field(T("API 密钥"), "apiKey", T("请输入密钥"), "password");
+    const label = add(form, "label", { class: "zpa-api-field" }, T("模型"));
+    const select = add(label, "select", { "data-setting": "model", "aria-label": T("选择模型") });
+    const custom = add(form, "input", { "data-setting": "customModel", "aria-label": T("自定义模型 ID"), placeholder: T("输入服务商提供的模型 ID"), autocomplete: "off" });
     const bar = add(form, "div", { class: "zpa-api-buttons" });
     function button(id, title) {
       const control = add(bar, "button", { type: "button", "data-api": id, class: id === "save" ? "zpa-primary" : "zpa-secondary" });
@@ -147,13 +157,13 @@
     const remember = add(row, "input", {type:"checkbox","data-setting":"remember",
       style:"appearance:auto!important;width:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important"});
     remember.checked = saved.rememberKey !== false;
-    add(row,"span",{},"在本机记住密钥");
-    const reload = button("discover", "刷新模型");
-    const test = button("test", "测试连接");
-    const save = button("save", "保存设置");
-    const clear = button("clear", "清除密钥");
+    add(row,"span",{},T("在本机记住密钥"));
+    const reload = button("discover", T("刷新模型"));
+    const test = button("test", T("测试连接"));
+    const save = button("save", T("保存设置"));
+    const clear = button("clear", T("清除密钥"));
     const status = add(form, "div", { class: "zpa-api-status", role: "status", "aria-live": "polite" });
-    add(form, "div", { class: "zpa-help" }, "勾选后保存在 Zotero 本机凭据库。地址与模型保存在本机。测试只发固定短句。点击全文功能会把可读正文和题录发给所选服务商，可能产生费用。");
+    add(form, "div", { class: "zpa-help" }, T("勾选后保存在 Zotero 本机凭据库。地址与模型保存在本机。测试只发固定短句。点击全文功能会把可读正文和题录发给所选服务商，可能产生费用。"));
     function show(text, kind = "info") {
       status.textContent = text;
       status.setAttribute("data-kind", kind);
@@ -170,8 +180,8 @@
       return config.hasSessionApiKey && origin() && origin() === config.authorizedOrigin && endpoint() === config.baseUrl;
     }
     function updateOrigin() {
-      originText.textContent = origin() ? "密钥接收方  " + origin() : "请填写可信的 HTTPS 接口地址";
-      key.placeholder = reusable() ? "已设置，留空沿用" : "请输入当前域名的密钥";
+      originText.textContent = origin() ? T("密钥接收方  ") + origin() : T("请填写可信的 HTTPS 接口地址");
+      key.placeholder = reusable() ? T("已设置，留空沿用") : T("请输入当前域名的密钥");
     }
     function choose(list, desired = "") {
       models = list;
@@ -179,9 +189,9 @@
       function option(value, text) {
         add(select, "option", { value }, text);
       }
-      if (desired && !list.includes(desired)) option(desired, desired + "（当前值）");
+      if (desired && !list.includes(desired)) option(desired, desired + T("（当前值）"));
       for (const name of list) option(name, name);
-      option("", list.length ? "手动输入其他模型…" : "手动输入模型…");
+      option("", list.length ? T("手动输入其他模型…") : T("手动输入模型…"));
       const reasonable = list.filter(name => !/embed|rerank|moderation|whisper|dall-e|tts|audio|image|transcri|realtime|video/i.test(name));
       const preferred = reasonable.find(name => /chat|instruct|gpt-4o-mini|gpt-4\.1-mini|qwen-plus|glm-4-flash/i.test(name));
       select.value = manual ? "" : desired || preferred || reasonable[0] || list[0] || "";
@@ -201,10 +211,10 @@
       activeLookup = null;
     }
     function check() {
-      if (!origin()) { show("请检查 HTTPS 地址。密钥须填在单独的密钥栏内。", "error"); return false; }
+      if (!origin()) { show(T("请检查 HTTPS 地址。密钥须填在单独的密钥栏内。"), "error"); return false; }
       if (key.value.trim() && !keyOrigin) keyOrigin = endpoint();
       if (key.value.trim() ? keyOrigin !== endpoint() : !reusable()) {
-        show("请为当前域名输入 API 密钥。", "error");
+        show(T("请为当前域名输入 API 密钥。"), "error");
         return false;
       }
       return true;
@@ -215,7 +225,7 @@
       invalidate();
       if (!check()) return Promise.resolve(false);
       const id = sequence;
-      show("正在获取模型列表…");
+      show(T("正在获取模型列表…"));
       activeLookup = (async () => {
         try {
           const result = await bridge.discoverModels(read());
@@ -223,10 +233,10 @@
           if (!result.ok) { show(result.message, "error"); return false; }
           const wanted = select.value;
           choose(result.models, result.models.includes(wanted) ? wanted : "");
-          show(models.length ? "已获取 " + models.length + " 个模型，请选择聊天模型。" : "列表为空，可手动输入模型 ID。", models.length ? "success" : "info");
+          show(models.length ? T("已获取 ") + models.length + T(" 个模型，请选择聊天模型。") : T("列表为空，可手动输入模型 ID。"), models.length ? "success" : "info");
           return models.length > 0;
         } catch (_) {
-          if (!disposed && id === sequence) show("获取模型失败，请检查接口地址。", "error");
+          if (!disposed && id === sequence) show(T("获取模型失败，请检查接口地址。"), "error");
           return false;
         } finally {
           if (id === sequence) activeLookup = null;
@@ -248,7 +258,7 @@
       custom.value = "";
       choose([]);
       updateOrigin();
-      show("确认接收域名后输入密钥，即可获取模型。");
+      show(T("确认接收域名后输入密钥，即可获取模型。"));
       if (reusable() || (keyOrigin && keyOrigin === endpoint()) || event.inputType === "insertFromPaste") schedule();
     });
     base.addEventListener("change", schedule);
@@ -256,28 +266,28 @@
       if (key.value.trim() && !endpoint()) {
         invalidate();
         keyOrigin = "unbound";
-        show("请先填好可信的 HTTPS 地址，再输入密钥。", "error");
+        show(T("请先填好可信的 HTTPS 地址，再输入密钥。"), "error");
         return;
       }
       keyOrigin = key.value.trim() ? endpoint() : "";
       manual = false;
       custom.value = "";
       choose([], base.value.trim() === saved.baseUrl ? saved.model : "");
-      show(keyOrigin ? "即将获取模型列表…" : "请输入地址和密钥。");
+      show(keyOrigin ? T("即将获取模型列表…") : T("请输入地址和密钥。"));
       schedule();
     });
     select.addEventListener("change", () => {
       manual = !select.value;
       custom.hidden = !manual;
       if (manual) custom.focus();
-      show("选定模型后可测试连接并保存。");
+      show(T("选定模型后可测试连接并保存。"));
     });
     custom.addEventListener("input", () => { manual = true; });
     reload.addEventListener("click", () => { manual = false; void lookup(); });
     clear.addEventListener("click", async () => {
       invalidate();
       try { await bridge.clearSessionApiKey(); }
-      catch (_) { return show("本机凭据未能清除，请解锁后重试。","error"); }
+      catch (_) { return show(T("本机凭据未能清除，请解锁后重试。"),"error"); }
       saved.hasSessionApiKey = false;
       saved.apiKeySessionOnly = true;
       key.value = keyOrigin = "";
@@ -285,12 +295,12 @@
       choose([]);
       custom.value = "";
       updateOrigin();
-      show("本机与会话密钥已清除。");
+      show(T("本机与会话密钥已清除。"));
     });
     async function run(testing) {
       if (disposed || busy || !check()) return;
       busy = true;
-      const controls = [provider, base, key, select, custom, remember, reload, test, save, clear];
+      const controls = [language, provider, base, key, select, custom, remember, reload, test, save, clear];
       for (const el of controls) el.disabled = true;
       try {
         if (!manual && (timer !== null || activeLookup || !read().model)) {
@@ -298,21 +308,21 @@
         }
         if (disposed) return;
         invalidate();
-        if (!read().model) { show("请选择或输入模型 ID。", "error"); return; }
+        if (!read().model) { show(T("请选择或输入模型 ID。"), "error"); return; }
         if (testing) {
-          show("正在测试所选模型…");
+          show(T("正在测试所选模型…"));
           const result = await bridge.testConnection(read());
-          if (!disposed) show(result.message + (result.ok ? " 请保存设置。" : ""), result.ok ? "success" : "error");
+          if (!disposed) show(result.message + (result.ok ? T(" 请保存设置。") : ""), result.ok ? "success" : "error");
         } else {
           const result = await bridge.saveConfig(read());
           Object.assign(saved, result);
           base.value = result.baseUrl;
           key.value = keyOrigin = "";
           updateOrigin();
-          show(result.apiKeySessionOnly ? "设置已保存，密钥仅本次有效。" : "设置已保存，下次将自动读取本机密钥。", "success");
+          show(result.apiKeySessionOnly ? T("设置已保存，密钥仅本次有效。") : T("设置已保存，下次将自动读取本机密钥。"), "success");
         }
       } catch (e) {
-        show(api.redactText(e.message || "操作失败，请检查设置。", [key.value.trim()]), "error");
+        show(api.redactText(e.message || T("操作失败，请检查设置。"), [key.value.trim()]), "error");
       } finally {
         for (const el of controls) el.disabled = false;
         busy = false;
@@ -322,9 +332,23 @@
     save.addEventListener("click", () => void run(false));
     updateOrigin();
     choose([], saved.model);
-    show(notice || (reusable() ? "已加载密钥，留空即可沿用。" : "填写地址和密钥后会自动加载列表。"));
+    show(notice || (reusable() ? T("已加载密钥，留空即可沿用。") : T("填写地址和密钥后会自动加载列表。")));
+    if (previous) {
+      provider.value = previous.provider;
+      base.value = previous.base;
+      key.value = previous.key;
+      keyOrigin = previous.keyOrigin;
+      remember.checked = previous.remember;
+      manual = previous.manual;
+      choose(previous.models, previous.model);
+      custom.value = previous.custom;
+      updateOrigin();
+    }
+    // Preserve edits in memory during a language switch, without triggering discovery.
+    const snapshot = () => ({provider:provider.value,base:base.value,key:key.value,keyOrigin,
+      remember:remember.checked,manual,models,model:select.value,custom:custom.value});
     // Opening settings must not contact a provider.
-    return () => { disposed = true; invalidate(); key.value = ""; };
+    return {snapshot, dispose() { disposed = true; invalidate(); key.value = ""; }};
   }
   root.ZPA.settings = { bindForm };
 })(globalThis);

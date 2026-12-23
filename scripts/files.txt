@@ -4,10 +4,12 @@ content/api/zotero-http.js
 content/compat/zotero.js
 content/core/compare.js
 content/core/errors.js
+content/core/i18n.js
 content/core/identity.js
 content/core/index.js
 content/core/locations.js
 content/core/merge.js
+content/core/messages.js
 content/core/persistence.js
 content/core/prompts.generated.js
 content/core/prompts.js

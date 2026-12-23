@@ -6,6 +6,7 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   const saveReceipts = new Map();
 
@@ -238,7 +239,7 @@
 
   async function getFullText(attachmentItemID) {
     const z = getZotero();
-    if (!attachmentItemID) throw new Error("缺少附件标识");
+    if (!attachmentItemID) throw new Error(T("缺少附件标识"));
     const worker = z.PDFWorker;
     let primary = null;
     if (typeof worker?.getFullText === "function") {
@@ -351,9 +352,9 @@
   async function navigateToLocation(attachmentItemID, location, ownerWindow, expected, isCurrent) {
     if (!attachmentItemID || !location || !Number.isInteger(location.pdfPageIndex) || location.pdfPageIndex < 0
       || location.status === "unresolved" || location.status === "missing") {
-      return { ok: false, reason: "无法精确定位到真实附件的 PDF 页序" };
+      return { ok: false, reason: T("无法精确定位到真实附件的 PDF 页序") };
     }
-    const changed = { ok:false, reason:"PDF 已更换、移除或暂时无法核实，旧页码已停用。请重新打开文件并分析。" };
+    const changed = { ok:false, reason:T("PDF 已更换、移除或暂时无法核实，旧页码已停用。请重新打开文件并分析。") };
     try {
       const z = getZotero();
       const file = z.Items.get(attachmentItemID);
@@ -368,14 +369,14 @@
       const parent = file.parentID ? z.Items.get(file.parentID) : file;
       if (!parent || parent.deleted || parent.key !== expected.parentItemKey) return changed;
       if (!z.Reader || typeof z.Reader.open !== "function") {
-        return { ok: false, reason: "当前 Zotero 宿主不提供 Reader.open" };
+        return { ok: false, reason: T("当前 Zotero 宿主不提供 Reader.open") };
       }
       // Reader.open selects an existing tab in the owner window or passes
       // the location to a new reader before its internal view is ready.
       await z.Reader.open(attachmentItemID, { pageIndex: location.pdfPageIndex }, { window: ownerWindow });
       return { ok: true, mode: "open-reader", attachmentItemID, pageIndex: location.pdfPageIndex };
     } catch (error) {
-      return { ok: false, reason: error && error.message ? error.message : "打开附件失败" };
+      return { ok: false, reason: error && error.message ? error.message : T("打开附件失败") };
     }
   }
 
@@ -399,39 +400,39 @@
   }
 
   function parentProblem(z, parent) {
-    if (!parent || parent.deleted) return blockedSave("父条目已删除，未写入。请先恢复父条目，或复制、导出草稿。");
+    if (!parent || parent.deleted) return blockedSave(T("父条目已删除，未写入。请先恢复父条目，或复制、导出草稿。"));
     const live = z.Items.getByLibraryAndKey(parent.libraryID, parent.key);
-    if (!live || live.deleted || live.id !== parent.id) return blockedSave("父条目已移除或发生变化，未写入。草稿已保留。");
-    if (!editable(live)) return blockedSave("文库或父条目只读，未写入。草稿已保留。");
+    if (!live || live.deleted || live.id !== parent.id) return blockedSave(T("父条目已移除或发生变化，未写入。草稿已保留。"));
+    if (!editable(live)) return blockedSave(T("文库或父条目只读，未写入。草稿已保留。"));
     return null;
   }
 
   function targetProblem(parent, note, key) {
-    if (!note) return blockedSave("原子笔记已不存在，未写入。请复制或导出草稿，另存为新笔记。");
-    if (note.deleted) return blockedSave("原子笔记在回收站中，未写入。请恢复后重试，或复制、导出草稿另存为新笔记。");
+    if (!note) return blockedSave(T("原子笔记已不存在，未写入。请复制或导出草稿，另存为新笔记。"));
+    if (note.deleted) return blockedSave(T("原子笔记在回收站中，未写入。请恢复后重试，或复制、导出草稿另存为新笔记。"));
     if (!note.isNote() || note.key !== key || note.parentKey !== parent.key || note.libraryID !== parent.libraryID)
-      return blockedSave("目标笔记归属已变化，未写入。草稿已保留。");
-    if (!editable(note)) return blockedSave("目标子笔记只读，未写入。草稿已保留。");
+      return blockedSave(T("目标笔记归属已变化，未写入。草稿已保留。"));
+    if (!editable(note)) return blockedSave(T("目标子笔记只读，未写入。草稿已保留。"));
     return null;
   }
 
   async function saveChildNote(parentItem, html, options) {
     const z = getZotero();
     const opts = options || {};
-    if (!z.Items?.getByLibraryAndKey) return blockedSave("无法核对笔记归属，未写入。草稿已保留。");
+    if (!z.Items?.getByLibraryAndKey) return blockedSave(T("无法核对笔记归属，未写入。草稿已保留。"));
     const problem = parentProblem(z, parentItem);
     if (problem) return problem;
     if (opts.expectedParentKey && parentItem.key !== opts.expectedParentKey) {
-      return { ok: false, reason: "父条目与保存任务不一致，已保留草稿", draftPreserved: true };
+      return { ok: false, reason: T("父条目与保存任务不一致，已保留草稿"), draftPreserved: true };
     }
     if (opts.expectedLibraryID !== undefined && parentItem.libraryID !== opts.expectedLibraryID) {
-      return { ok: false, reason: "文库与保存任务不一致，已保留草稿", draftPreserved: true };
+      return { ok: false, reason: T("文库与保存任务不一致，已保留草稿"), draftPreserved: true };
     }
 
     const key = receiptKey(parentItem, opts);
     const prior = key && saveReceipts.get(key);
     if (prior && opts.noteItemKey && prior.noteItemKey !== opts.noteItemKey)
-      return blockedSave("保存记录与当前目标不一致，未写入。草稿已保留。");
+      return blockedSave(T("保存记录与当前目标不一致，未写入。草稿已保留。"));
     const existingKey = opts.noteItemKey || prior?.noteItemKey;
     let note = null;
     if (existingKey) {
@@ -447,7 +448,7 @@
         && opts.allowOverwrite !== true) {
         return {
           ok: false,
-          reason: "当前子笔记包含用户手改，需先确认保留或合并",
+          reason: T("当前子笔记包含用户手改，需先确认保留或合并"),
           code: "hand-edit-conflict",
           currentNote: getNoteText(note),
           draftPreserved: true
@@ -466,7 +467,7 @@
     } catch (error) {
       // setNote mutates the cached object before saveTx commits. Its text is
       // not proof of a successful database write after an exception.
-      return {ok:false, reason:"写入子笔记失败，草稿已保留。请核对原笔记后重试。", draftPreserved:true, retryable:true};
+      return {ok:false, reason:T("写入子笔记失败，草稿已保留。请核对原笔记后重试。"), draftPreserved:true, retryable:true};
     }
 
     const noteKey = note.key || existingKey;

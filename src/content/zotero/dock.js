@@ -6,6 +6,7 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   const TAB_EVENTS = new Set(["select", "load", "add", "close"]);
   const PLUGIN_ID = "zotero-paper-assistant@local.invalid";
@@ -346,7 +347,7 @@
         }
         this.host.bind(state, this);
       } catch (error) {
-        this.zotero?.debug?.("Paper Lens：侧栏加载异常 " + (error?.name || "Error") + " " + (error?.lineNumber || ""));
+        this.zotero?.debug?.(T("Paper Lens：侧栏加载异常 ") + (error?.name || "Error") + " " + (error?.lineNumber || ""));
         // Keep the six local entry points usable even on a parser failure.
         const node = (parent, tag, cls, text) => {
           const el = this.createNode(state.document, tag);
@@ -365,9 +366,9 @@
           }
         }
         const settings = this.host.getState(state.window, state).settingsOpen;
-        node(mount, "button", "zpa-secondary", settings ? "返回" : "设置").setAttribute("data-action", settings ? "close-settings" : "settings");
+        node(mount, "button", "zpa-secondary", settings ? T("返回") : T("设置")).setAttribute("data-action", settings ? "close-settings" : "settings");
         if (settings) node(mount, "div", "zpa-api-panel");
-        else node(mount, "div", "zpa-warning", "内容显示异常，请重新选择文献后重试。");
+        else node(mount, "div", "zpa-warning", T("内容显示异常，请重新选择文献后重试。"));
         this.host.bind(state, this);
       }
     }

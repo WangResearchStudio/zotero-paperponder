@@ -6,6 +6,7 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   const PLUGIN_ID = "zotero-paper-assistant@local.invalid";
   const PANE_ID = "zpa-paper-assistant-prefs";
@@ -36,14 +37,14 @@
     const zotero = input.zotero || (typeof Zotero !== "undefined" ? Zotero : null);
     const manager = zotero && zotero.PreferencePanes;
     if (!manager || typeof manager.register !== "function") {
-      return { ok: false, paneID: "", error: "当前 Zotero 版本不支持插件设置页" };
+      return { ok: false, paneID: "", error: T("当前 Zotero 版本不支持插件设置页") };
     }
     try {
       const paneID = await manager.register(buildOptions(input));
-      if (!paneID) return { ok: false, paneID: "", error: "设置页注册未返回 pane ID" };
+      if (!paneID) return { ok: false, paneID: "", error: T("设置页注册未返回 pane ID") };
       return { ok: true, paneID: String(paneID), error: "" };
     } catch (error) {
-      return { ok: false, paneID: "", error: error && error.message ? String(error.message) : "设置页注册失败" };
+      return { ok: false, paneID: "", error: error && error.message ? String(error.message) : T("设置页注册失败") };
     }
   }
 
@@ -129,9 +130,9 @@
       api.guardMetadata(candidate, effectiveSessionKey(saved));
       api.guardMetadata(candidate, newKey);
       const apiKey = newKey || (canReuse ? effectiveSessionKey(saved) : "");
-      if (!apiKey) throw new Error(canReuse || !sessionKey() ? "请填写 API 密钥" : "接口地址已更改，请重新输入密钥");
-      if (!origin || candidate.authorizedOrigin !== origin) throw new Error("请先确认当前 API 域名");
-      if (needModel && !String(candidate.model || "").trim()) throw new Error("请先选择或输入聊天模型");
+      if (!apiKey) throw new Error(canReuse || !sessionKey() ? T("请填写 API 密钥") : T("接口地址已更改，请重新输入密钥"));
+      if (!origin || candidate.authorizedOrigin !== origin) throw new Error(T("请先确认当前 API 域名"));
+      if (needModel && !String(candidate.model || "").trim()) throw new Error(T("请先选择或输入聊天模型"));
       const config = { provider: candidate.provider, baseUrl, model: candidate.model, apiKey,
         authorizedOrigin: origin, apiKeySessionOnly: true };
       return needModel ? api.validateConfig(config) : config;
@@ -197,16 +198,16 @@
       const secrets = [newKey, existingKey].filter(Boolean);
       try {
         const validated = resolveInput(provided, true);
-        if (!createClient) throw new Error("API 客户端不可用");
+        if (!createClient) throw new Error(T("API 客户端不可用"));
         const fetchImpl = effectiveFetch();
         const client = createClient(fetchImpl, validated);
-        if (!client || typeof client.testConnection !== "function") throw new Error("API 客户端不支持连接测试");
+        if (!client || typeof client.testConnection !== "function") throw new Error(T("API 客户端不支持连接测试"));
         const reply = await client.testConnection();
-        if (!reply?.text?.trim()) throw new Error("模型未返回文字，请换用聊天模型");
-        return { ok: true, message: "连接测试成功（仅发送固定测试文本）。" };
+        if (!reply?.text?.trim()) throw new Error(T("模型未返回文字，请换用聊天模型"));
+        return { ok: true, message: T("连接测试成功（仅发送固定测试文本）。") };
       } catch (error) {
-        const message = redact(error && error.message ? error.message : "未知错误", secrets);
-        return { ok: false, message: "连接测试失败：" + message };
+        const message = redact(error && error.message ? error.message : T("未知错误"), secrets);
+        return { ok: false, message: T("连接测试失败：") + message };
       }
     }
 
@@ -217,7 +218,7 @@
 
       const secrets = [newKey, existingKey].filter(Boolean);
       try {
-        if (typeof api.discoverModels !== "function") throw new Error("API 客户端不支持模型发现");
+        if (typeof api.discoverModels !== "function") throw new Error(T("API 客户端不支持模型发现"));
         const fetchImpl = effectiveFetch();
         const candidate = resolveInput(provided, false);
         const result = await api.discoverModels(fetchImpl, candidate, { timeoutMs: 20000 });
@@ -227,8 +228,8 @@
           endpoint: result && result.endpoint ? String(result.endpoint) : ""
         };
       } catch (error) {
-        const message = redact(error && error.message ? error.message : "未知错误", secrets);
-        return { ok: false, models: [], message: "获取模型列表失败：" + message };
+        const message = redact(error && error.message ? error.message : T("未知错误"), secrets);
+        return { ok: false, models: [], message: T("获取模型列表失败：") + message };
       }
     }
 

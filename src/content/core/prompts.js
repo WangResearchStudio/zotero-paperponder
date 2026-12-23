@@ -31,13 +31,14 @@
 
   function promptFor(key, options) {
     const prompt = getPrompt(key);
-    const text = prompt.text;
+    const lang = globalThis.ZPA?.i18n;
+    const text = lang?.prompt(key) || prompt.text;
     return {
       key,
       title: prompt.title,
-      version: generated.promptVersion,
-      sourceSha256: generated.sourceSha256,
-      promptSha256: prompt.sha256,
+      version: text === prompt.text ? generated.promptVersion : "0.1.17-" + lang.code,
+      sourceSha256: text === prompt.text ? generated.sourceSha256 : undefined,
+      promptSha256: text === prompt.text ? prompt.sha256 : undefined,
       text
     };
   }
@@ -83,6 +84,14 @@
     const opts = options || {};
     const override = typeof opts.buttonPrompt === "string" && opts.buttonPrompt.trim() && opts.buttonPrompt !== p.text;
     const request = { task: key, material: opts.material || {} };
+    const lang = globalThis.ZPA?.i18n;
+    if (lang && lang.code !== "zh-CN") {
+      const format = FORMATS[key] ? "\nReturn only JSON matching this schema. Replace placeholders. Use pdfPageIndex (zero based), printedPage, section or searchPhrase for locations. Use {} if unknown. For comparison preserve dimension names and use shortLabel as documentId.\n" + JSON.stringify(FORMATS[key], (_,value) => typeof value === "string" && /[一-鿿]/.test(value) ? "..." : value) : "";
+      return Object.freeze({
+        system: (override ? opts.buttonPrompt : p.text) + format + (request.material.paper ? "\nCite displayed PDF pages as pdfPageIndex + 1. State coverage gaps." : ""),
+        user: JSON.stringify(request), metadata: Object.freeze({ key, version:override ? "custom" : p.version })
+      });
+    }
     const legacyNote = key === "literatureNote" && override && opts.buttonPrompt.includes("十一、综述备用段与回查清单");
     return Object.freeze({
       system: (override ? opts.buttonPrompt : p.text) + (legacyNote ? "\n用 Markdown 二级标题保留原十一节。个人记录由本地添加。" : outputFormat(key)) + (request.material.paper ?
@@ -93,7 +102,7 @@
   }
 
   function listPrompts() {
-    return generated.prompts.map((p) => ({ key: p.key, title: p.title, version: generated.promptVersion, length: p.length, sha256: p.sha256 }));
+    return generated.prompts.map((p) => ({ key: p.key, title: p.title, version: text === prompt.text ? generated.promptVersion : "0.1.17-" + lang.code, length: p.length, sha256: p.sha256 }));
   }
 
   return { generated, ALLOWED_INPUTS, getPrompt, promptFor, assertPromptIntegrity, validateInputScope, buildTaskPrompt, listPrompts };

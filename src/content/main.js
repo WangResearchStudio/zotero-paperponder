@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   const ctx = typeof globalThis !== "undefined" ? globalThis : this;
   const rootURI = ctx.rootURI || "";
@@ -8,6 +9,7 @@
   if (!z) return;
 
   const scripts = [
+    "core/messages.js", "core/i18n.js",
     "core/identity.js", "core/locations.js", "core/scopes.js", "core/merge.js",
     "core/prompts.generated.js", "core/prompts.js", "core/errors.js", "core/index.js", "core/compare.js",
     "core/request-builder.js", "core/result-validator.js", "core/persistence.js",
@@ -43,7 +45,7 @@
   }
 
   function prefRawSet(key, value) {
-    try { Zotero.Prefs.set(key, value); } catch (_error) { throw new Error("Zotero 偏好设置写入失败，请重新保存"); }
+    try { Zotero.Prefs.set(key, value); } catch (_error) { throw new Error(T("Zotero 偏好设置写入失败，请重新保存")); }
   }
 
   function prefHasUserValue(key) {
@@ -111,7 +113,7 @@
   }
 
   async function storeKey(endpoint, key, remember) {
-    if (changingKey) throw new Error("正在保存密钥，请稍后再试。");
+    if (changingKey) throw new Error(T("正在保存密钥，请稍后再试。"));
     changingKey = true;
     try {
       const rows = await credentials();
@@ -134,7 +136,7 @@
                          : check.length) throw Error();
       prefSet("zpaper.apiKeySessionOnly", !(remember && key));
     } catch (_) {
-      throw new Error("无法访问本机凭据库，请解锁后重试。");
+      throw new Error(T("无法访问本机凭据库，请解锁后重试。"));
     } finally { changingKey = false; }
   }
 
@@ -188,16 +190,55 @@
     };
   }
 
-  const buttons = ZPA.buttons.createStore(ZPA.ui, ZPA.prompts,
+  const language = ZPA.i18n;
+  language.init(prefGet("zpaper.language", "auto"), z.locale || Services.locale?.appLocaleAsBCP47, value=>prefSet("zpaper.language",value));
+  const forms = new Set();
+  let buttonRevision = 0;
+  const createButtons = () => ZPA.buttons.createStore(ZPA.ui, ZPA.prompts,
     () => prefGet("zpaper.buttonsV1", ""),
     value => prefSet("zpaper.buttonsV1", value),
     () => dockManager?.refreshAll());
 
+  let currentButtons = createButtons();
+  const buttons = {
+    list:()=>currentButtons.list(), defaults:()=>currentButtons.defaults(), version:()=>buttonRevision,
+    save(items,revision) {
+      currentButtons.save(items,revision===buttonRevision ? currentButtons.version() : -1);
+      buttonRevision++;
+    }
+  };
+  language.onchange = () => {
+    currentButtons=createButtons();
+    host.relocalize();
+    for (const form of Array.from(forms)) form.refresh();
+    dockManager?.refreshAll();
+  };
+
   const preferenceBridge = ZPA.preferencePane && typeof ZPA.preferencePane.createPreferencesBridge === "function"
     ? ZPA.preferencePane.createPreferencesBridge({
       bindForm(panel, bridge, api, notice) {
-        const dispose = ZPA.settings.bindForm(panel, bridge, api, notice);
-        ZPA.buttons.mount(panel, buttons);
+        let binding, editor;
+        const form = {
+          refresh() {
+            if (binding && (panel.ownerDocument.defaultView?.closed || !panel.isConnected)) { dispose(); return; }
+            const draft = binding?.snapshot(), buttonsDraft = editor?.();
+            binding?.dispose();
+            panel.setAttribute("lang",language.code);
+            binding = ZPA.settings.bindForm(panel, bridge, api, draft ? "" : notice, draft);
+            editor = ZPA.buttons.mount(panel, buttons, buttonsDraft);
+            const back=panel.closest(".zpa-settings")?.querySelector('[data-action="close-settings"] .zpa-caption');
+            if (back) back.textContent=T("返回");
+          }
+        };
+        function dispose() {
+          forms.delete(form);
+          binding?.dispose();
+          binding=editor=null;
+          panel.ownerDocument.defaultView?.removeEventListener("unload", dispose);
+        }
+        form.refresh();
+        forms.add(form);
+        panel.ownerDocument.defaultView?.addEventListener("unload",dispose,{once:true});
         return dispose;
       },
       getConfig: apiConfig,
@@ -245,12 +286,12 @@
         if (result && result.ok) {
           preferencePaneID = result.paneID || "";
         } else {
-          const message = result && result.error ? String(result.error) : "设置页注册失败";
-          if (typeof Zotero.debug === "function") Zotero.debug("Paper Lens设置页注册失败：" + message);
+          const message = result && result.error ? String(result.error) : T("设置页注册失败");
+          if (typeof Zotero.debug === "function") Zotero.debug(T("Paper Lens设置页注册失败：") + message);
         }
       } catch (error) {
-        const message = error && error.message ? String(error.message) : "未知错误";
-        if (typeof Zotero.debug === "function") Zotero.debug("Paper Lens设置页注册异常：" + message);
+        const message = error && error.message ? String(error.message) : T("未知错误");
+        if (typeof Zotero.debug === "function") Zotero.debug(T("Paper Lens设置页注册异常：") + message);
       }
     }
   }
@@ -264,6 +305,7 @@
     preferencePaneID = "";
     if (selectionCleanup) { selectionCleanup(); selectionCleanup = null; }
     setSessionApiKey("");
+    for (const form of Array.from(forms)) form.dispose();
     repository.clear();
     if (dockManager) { dockManager.dispose(); dockManager = null; }
     try {

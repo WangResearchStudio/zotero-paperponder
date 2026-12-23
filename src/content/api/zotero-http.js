@@ -6,9 +6,10 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   function abortError() {
-    const error = new Error("请求已取消");
+    const error = new Error(T("请求已取消"));
     error.name = "AbortError";
     return error;
   }
@@ -115,12 +116,12 @@
   }
 
   function transportError(error) {
-    if (!error) return new Error("网络请求失败");
+    if (!error) return new Error(T("网络请求失败"));
     const name = String(error.name || "");
     const message = String(error.message || error || "");
     if (name === "CancelledException" || /Request cancelled/i.test(message)) return abortError();
     if (name === "TimeoutException" || /timed out|timeout/i.test(message)) {
-      const timeout = new Error(message || "请求超时");
+      const timeout = new Error(message || T("请求超时"));
       timeout.name = "TimeoutError";
       timeout.code = "ETIMEDOUT";
       return timeout;
@@ -190,7 +191,7 @@
         const xhr = await http.request(method, String(url || ""), requestOptions);
         if (signal && signal.aborted) throw abortError();
         const status = Number(xhr && xhr.status || 0);
-        if (status === 0) throw new Error("网络请求失败（HTTP 状态 0）");
+        if (status === 0) throw new Error(T("网络请求失败（HTTP 状态 0）"));
         return responseFromTransport(xhr, status);
       } catch (error) {
         const status = Number(error && (error.status || (error.xmlhttp && error.xmlhttp.status)) || 0);

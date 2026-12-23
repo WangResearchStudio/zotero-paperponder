@@ -4,14 +4,12 @@ import json
 from pathlib import Path
 import re
 import zipfile
-import tempfile
-from localize import localize
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 
 
-def build(source, language):
+def build(source):
     entries = (ROOT / "scripts/files.txt").read_text(encoding="utf-8").splitlines()
     files = list(source.rglob("*"))
     actual = {p.relative_to(source).as_posix() for p in files if p.is_file()}
@@ -23,7 +21,7 @@ def build(source, language):
     version = manifest["version"]
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version):
         raise SystemExit("Expected a three-part numeric version")
-    out = ROOT / "dist" / f"paper-lens-{version}-{language}.xpi"
+    out = ROOT / "dist" / f"paper-lens-{version}.xpi"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w") as package:
         for name in entries:
@@ -41,8 +39,4 @@ def build(source, language):
 
 
 if __name__ == "__main__":
-    build(SRC, "zh-CN")
-    with tempfile.TemporaryDirectory() as temp:
-        english = Path(temp) / "src"
-        localize(SRC, english)
-        build(english, "en-US")
+    build(SRC)

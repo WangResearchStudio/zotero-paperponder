@@ -65,7 +65,8 @@
     if (!draft.title) issues.push("missing-title");
     const sections = Array.isArray(draft.sections) ? draft.sections : [];
     const legacy = LEGACY_NOTE_SECTIONS.every(h => sections.some(item => item.heading === h));
-    for (const section of legacy ? LEGACY_NOTE_SECTIONS : NOTE_SECTIONS) {
+    const local = globalThis.ZPA?.i18n?.headingsFor(sections) || NOTE_SECTIONS;
+    for (const section of legacy ? LEGACY_NOTE_SECTIONS : local) {
       if (!sections.some((item) => item.heading === section && (item.content === undefined || String(item.content).trim()))) issues.push(`missing-section:${section}`);
     }
     const selectedCards = Array.isArray(opts.selectedCardIds) ? opts.selectedCardIds : [];

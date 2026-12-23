@@ -6,16 +6,17 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   const COLOR = Object.freeze({ primary: "#660874", primaryText: "#ffffff", selectedBackground: "#f1e3f3", selectedText: "#4a0754" });
   const PERSISTENT_ENTRIES = Object.freeze([
-    [{ id: "quickGuide", label: "快速导读" }, { id: "researchMethods", label: "研究方法" }],
-    [{ id: "researchLogic", label: "研究逻辑" }, { id: "sourceExtract", label: "资料提取" }],
-    [{ id: "translateSelection", label: "翻译" }, { id: "literatureNote", label: "生成文献笔记", primary: true }]
+    [{ id: "quickGuide", get label(){ return T("快速导读"); } }, { id: "researchMethods", get label(){ return T("研究方法"); } }],
+    [{ id: "researchLogic", get label(){ return T("研究逻辑"); } }, { id: "sourceExtract", get label(){ return T("资料提取"); } }],
+    [{ id: "translateSelection", get label(){ return T("翻译"); } }, { id: "literatureNote", get label(){ return T("生成文献笔记"); }, primary: true }]
   ]);
   const SCENARIO_ENTRIES = Object.freeze({
-    multiSelect: [{ id: "compareReadings", label: "文献对读" }],
-    judgment: [{ id: "argumentCheck", label: "检验论证" }]
+    multiSelect: [{ id: "compareReadings", get label(){ return T("文献对读"); } }],
+    judgment: [{ id: "argumentCheck", get label(){ return T("检验论证"); } }]
   });
 
   function escapeHtml(value) {
@@ -49,26 +50,26 @@
   function entryButton(entry, state, cls) {
     const selected = entry.id === state?.activeEntry;
     const custom = entry.scope === "selection" || entry.scope === "full";
-    const hint = custom ? " · " + (entry.scope === "selection" ? "仅选中文字" : "PDF 可读全文") : "";
+    const hint = custom ? " · " + (entry.scope === "selection" ? T("仅选中文字") : T("PDF 可读全文")) : "";
     return `<button type="button" class="${cls}${entry.primary ? " zpa-primary" : ""}${selected ? " zpa-selected" : ""}" title="${escapeHtml(entry.label+hint)}" data-entry="${escapeHtml(entry.id)}"${state?.running ? ' disabled="disabled"' : ""}>${icon(custom ? "custom" : entry.id)}<span>${escapeHtml(entry.label)}</span></button>`;
   }
   function renderEntryGrid(s) {
     const rows = s?.buttonRows || PERSISTENT_ENTRIES;
-    if (!rows.length) return '<div class="zpa-entry-row"><button data-action="settings">设置首页按钮</button></div>';
+    if (!rows.length) return "<div class=\"zpa-entry-row\"><button data-action=\"settings\">" + T("设置首页按钮") + "</button></div>";
     return `<div class="zpa-entry-grid">${rows.map(row => `<div class="zpa-entry-row">${row.map(entry => entryButton(entry,s,"zpa-entry")).join("")}</div>`).join("")}</div>`;
   }
   function selectionLabel(selection) {
-    return selection ? "已选 " + Array.from(selection.text || "").length + " 字 ×" : "";
+    return selection ? T("已选 ") + Array.from(selection.text || "").length + T(" 字 ×") : "";
   }
   function selectionTitle(selection) {
-    return selection ? "点击清除选区 · " + String(selection.text || "").slice(0, 80) : "";
+    return selection ? T("点击清除选区 · ") + String(selection.text || "").slice(0, 80) : "";
   }
 
   function renderHistory(h) {
     if (!h || !h.total) return "";
-    if (!h.current) return `<div class="zpa-history zpa-resume"><button class="zpa-tool" data-action="history-resume">${icon("back")}返回上次结果 · ${escapeHtml(h.resume)}</button></div>`;
+    if (!h.current) return `<div class="zpa-history zpa-resume"><button class="zpa-tool" data-action="history-resume">${icon("back")}${T("返回上次结果 ·")} ${escapeHtml(h.resume)}</button></div>`;
     const button = (id,label,name) => `<button class="zpa-tool" data-action="history-${id}" aria-label="${label}" title="${label}${name ? " · " + escapeHtml(name) : ""}"${name ? "" : ' disabled="disabled"'}>${id === "prev" ? icon("back") : ""}${label}${id === "next" ? icon("next") : ""}</button>`;
-    return `<nav class="zpa-history" aria-label="本篇文献的生成记录">${button("prev","上一条",h.previous)}<span aria-live="polite" title="当前结果序号 / 本篇生成总数">${h.current} / ${h.total}</span>${button("next","下一条",h.next)}</nav>`;
+    return `<nav class="zpa-history" aria-label="${T("本篇文献的生成记录")}">${button("prev",T("上一条"),h.previous)}<span aria-live="polite" title="${T("当前结果序号 / 本篇生成总数")}">${h.current} / ${h.total}</span>${button("next",T("下一条"),h.next)}</nav>`;
   }
   function tag(text) { return text ? `<span class="zpa-tag">${escapeHtml(text)}</span>` : ""; }
   function head(key,label,scope,actions) {
@@ -76,91 +77,91 @@
   }
   function keyForScope(result) {
     if (result.task !== "custom") return "";
-    return result.selectionText ? "选段" : result.coverageNotice ? "部分可读" : "全文";
+    return result.selectionText ? T("选段") : result.coverageNotice ? T("部分可读") : T("全文");
   }
   function resultTitle(task,label,result) {
-    const scope = result.stale ? "旧来源" : result.truncated ? "未完成" : keyForScope(result) || (result.selectionText && ["translateSelection","sourceExtract"].includes(task) ? "选段" :
-      result.coverageNotice || result.output?.partial ? "部分可读" : task === "literatureNote" ? "预览" : task === "argumentCheck" ? "追问" :
-      ["researchLogic","researchMethods","quickGuide","sourceExtract"].includes(task) ? "全文" : "");
-    return head(task,label || task,scope, `<button class="zpa-tool" data-action="copy-result" aria-label="复制结果" title="复制结果">${icon("copy")}</button>`);
+    const scope = result.stale ? T("旧来源") : result.truncated ? T("未完成") : keyForScope(result) || (result.selectionText && ["translateSelection","sourceExtract"].includes(task) ? T("选段") :
+      result.coverageNotice || result.output?.partial ? T("部分可读") : task === "literatureNote" ? T("预览") : task === "argumentCheck" ? T("追问") :
+      ["researchLogic","researchMethods","quickGuide","sourceExtract"].includes(task) ? T("全文") : "");
+    return head(task,label || task,scope, `<button class="zpa-tool" data-action="copy-result" aria-label="${T("复制结果")}" title="${T("复制结果")}">${icon("copy")}</button>`);
   }
   function topic(label, value, callout) {
     const body = paragraph(value);
     return body ? `<div class="${callout ? "zpa-callout" : "zpa-topic"}"><h4>${escapeHtml(label)}</h4>${body}</div>` : "";
   }
   function home() {
-    return `<section class="zpa-home"><h3>读懂这篇论文</h3>
-      <p>选中难懂的句子，在下方直接提问。没有选文时，AI 会结合可读全文回答。</p>
-      <div class="zpa-meta">用「快速导读」了解核心问题，用「研究逻辑」核对论证，再把需要保留的内容整理成笔记。</div></section>`;
+    return `<section class="zpa-home"><h3>${T("读懂这篇论文")}</h3>
+      <p>${T("选中难懂的句子，在下方直接提问。没有选文时，AI 会结合可读全文回答。")}</p>
+      <div class="zpa-meta">${T("用「快速导读」了解核心问题，用「研究逻辑」核对论证，再把需要保留的内容整理成笔记。")}</div></section>`;
   }
   function renderSourceBadge(source, state) {
     if (!source) return "";
-    return `<div class="zpa-source-badge" data-source-state="${escapeHtml(state || "current")}">来源：${escapeHtml(source.label || source.documentId || "当前文献")}${source.location ? ` · ${escapeHtml(source.location)}` : ""}${state === "stale" ? " · 旧选区（不可作为当前输入）" : ""}</div>`;
+    return `<div class="zpa-source-badge" data-source-state="${escapeHtml(state || "current")}">${T("来源：")}${escapeHtml(source.label || source.documentId || T("当前文献"))}${source.location ? ` · ${escapeHtml(source.location)}` : ""}${state === "stale" ? T(" · 旧选区（不可作为当前输入）") : ""}</div>`;
   }
 
   function renderGuideResult(result) {
     const r = result || {};
-    const text = r.text || r.rawText || "模型未返回导读正文，请重试。";
+    const text = r.text || r.rawText || T("模型未返回导读正文，请重试。");
     let body = escapeHtml(text).replace(/^(?:#{1,4}\s*)?(?:\*\*)?(为什么读|为什么要读|作者的回答|带着什么疑问读|建议回读|回读位置)(?:\*\*)?[｜|：: ]*(?:\*\*)?/gm, "<strong>$1</strong>").replace(/<\/strong>\n/g,"</strong>");
     const validPages = new Set(r.pageIndexes || []);
-    body = body.replace(/PDF\s*第?\s*([1-9]\d*)\s*页/gi,(label,n) =>
-      validPages.has(Number(n)-1) ? pageLink({pdfPageIndex:Number(n)-1}) : label);
+    body = body.replace(/PDF\s*(?:第\s*([1-9]\d*)\s*页|p(?:age)?\.?\s*([1-9]\d*)\b)/gi,(label,n,p) =>
+      validPages.has(Number(n||p)-1) ? pageLink({pdfPageIndex:Number(n||p)-1}) : label);
     const links = (r.rereadLocations || []).map(loc => {
-      const label = escapeHtml(loc.label || loc.searchPhrase || loc.section || "回读位置");
+      const label = escapeHtml(loc.label || loc.searchPhrase || loc.section || T("回读位置"));
       return `<div>${pageLink(loc)} ${label}</div>`;
     }).join("");
     return `<section class="zpa-result"><div class="zpa-result-text">${body}</div>
-      ${r.partial ? `<div class="zpa-warning">${escapeHtml(r.partialReason || "仅基于可读部分分析。")}</div>` : ""}
+      ${r.partial ? `<div class="zpa-warning">${escapeHtml(r.partialReason || T("仅基于可读部分分析。"))}</div>` : ""}
       ${links ? `<div class="zpa-reread">${links}</div>` : ""}<div class="zpa-meta">${escapeHtml(r.inputRange?.label)}</div></section>`;
   }
   function pageLink(loc) {
     return Number.isInteger(loc?.pdfPageIndex) && loc.pdfPageIndex >= 0 && loc.status !== "unresolved"
-      ? `<button class="zpa-link" data-navigate-page="${loc.pdfPageIndex}" title="回读 PDF 第 ${loc.pdfPageIndex + 1} 页">p. ${loc.pdfPageIndex + 1} ↗</button>` : "";
+      ? `<button class="zpa-link" data-navigate-page="${loc.pdfPageIndex}" title="${T("回读 PDF 第")} ${loc.pdfPageIndex + 1} ${T("页")}">p. ${loc.pdfPageIndex + 1} ↗</button>` : "";
   }
   function renderMethodCards(cards) {
     return `<div class="zpa-cards">${(cards || []).map(c => `<article class="zpa-card" data-record-id="${escapeHtml(c.recordId)}">
       <div class="zpa-line">${tag(c.localCode)}<strong>${escapeHtml(c.name)}</strong>${pageLink(c.location)}</div>
-      ${topic("是什么",c.what || c["是什么"])}${topic("怎么用",c.how || c["怎么用"])}
-      <dl><dt>优点</dt><dd>${escapeHtml(c.pros || c["优点"] || "材料不足")}</dd>
-      <dt>局限</dt><dd>${escapeHtml(c.limits || c["局限"] || "材料不足")}</dd></dl>
-      ${topic("适用范围",c.scope || c["适用范围"],true)}${paragraph(c.example)}${renderPosition(c.location)}</article>`).join("")}</div>`;
+      ${topic(T("是什么"),c.what || c["是什么"])}${topic(T("怎么用"),c.how || c["怎么用"])}
+      <dl><dt>${T("优点")}</dt><dd>${escapeHtml(c.pros || c["优点"] || T("材料不足"))}</dd>
+      <dt>${T("局限")}</dt><dd>${escapeHtml(c.limits || c["局限"] || T("材料不足"))}</dd></dl>
+      ${topic(T("适用范围"),c.scope || c["适用范围"],true)}${paragraph(c.example)}${renderPosition(c.location)}</article>`).join("")}</div>`;
   }
   function renderLogic(cards) {
     return `<div class="zpa-logic">${(cards || []).map(c => `<article class="zpa-card zpa-judgment" data-record-id="${escapeHtml(c.recordId)}">
       <div class="zpa-line"><label><input type="checkbox" data-select-judgment="${escapeHtml(c.recordId)}" ${c.selected ? 'checked="checked"' : ""} />${tag(c.localCode)}<strong>${escapeHtml(c.title)}</strong></label>${pageLink(c.location)}</div>
-      ${paragraph(c.reasoning)}${c.premises ? `<div class="zpa-meta">前提与待核处${paragraph(c.premises)}</div>` : ""}${renderPosition(c.location)}
+      ${paragraph(c.reasoning)}${c.premises ? `<div class="zpa-meta">${T("前提与待核处")}${paragraph(c.premises)}</div>` : ""}${renderPosition(c.location)}
       </article>`).join("")}</div>`;
   }
 
   function renderSourceCards(cards, options) {
     const opts = options || {};
     const currentFilter = opts.filter || "";
-    return `<div class="zpa-source-toolbar"><select data-role="source-filter"><option value="">全部类型</option>${["史料", "概念", "引文", "数据", "案例", "图像", "档案", "实地调查", "学术文献"].map((type) => `<option value="${type}"${currentFilter === type ? ' selected="selected"' : ""}>${type}</option>`).join("")}</select><button class="zpa-secondary" data-action="export-selected-sources">导出所选</button><button class="zpa-secondary" data-action="copy-selected-sources">复制所选</button></div><div class="zpa-cards">${(cards || []).map((card) => `<article class="zpa-card" data-record-id="${escapeHtml(card.recordId)}"><label><input type="checkbox" data-select-card="${escapeHtml(card.recordId)}" ${card.selected ? 'checked="checked"' : ""} /> ${tag(card.localCode)} <strong>${escapeHtml(card.title || card.type || "")}</strong></label><div>${escapeHtml(card.text || "")}</div>${card.quote ? `<div class="zpa-meta">引文：${escapeHtml(card.quote)} ${card.quoteStatus === "verified" ? "（已逐字核验）" : "（待核）"}</div>` : ""}<div class="zpa-location">${escapeHtml(card.locationLabel || "")}${card.locations && card.locations.length > 1 ? ` · 共 ${card.locations.length} 处出处` : ""}</div><div class="zpa-boundary">${escapeHtml(card.boundary || "")}</div>${card.searchTerms && card.searchTerms.length ? `<div class="zpa-meta">检索词：${escapeHtml(card.searchTerms.join("、"))}</div>` : ""}${(card.locations || []).map((loc) => loc.pdfPageIndex !== null && loc.status !== "unresolved" ? `<button class="zpa-link" data-navigate-page="${escapeHtml(loc.pdfPageIndex)}">p. ${escapeHtml(loc.pdfPageIndex + 1)} ↗</button>` : "").join("")}</article>`).join("")}</div>`;
+    return `<div class="zpa-source-toolbar"><select data-role="source-filter"><option value="">${T("全部类型")}</option>${[T("史料"), T("概念"), T("引文"), T("数据"), T("案例"), T("图像"), T("档案"), T("实地调查"), T("学术文献")].map((type) => `<option value="${type}"${currentFilter === type ? ' selected="selected"' : ""}>${type}</option>`).join("")}</select><button class="zpa-secondary" data-action="export-selected-sources">${T("导出所选")}</button><button class="zpa-secondary" data-action="copy-selected-sources">${T("复制所选")}</button></div><div class="zpa-cards">${(cards || []).map((card) => `<article class="zpa-card" data-record-id="${escapeHtml(card.recordId)}"><label><input type="checkbox" data-select-card="${escapeHtml(card.recordId)}" ${card.selected ? 'checked="checked"' : ""} /> ${tag(card.localCode)} <strong>${escapeHtml(card.title || card.type || "")}</strong></label><div>${escapeHtml(card.text || "")}</div>${card.quote ? `<div class="zpa-meta">${T("引文：")}${escapeHtml(card.quote)} ${card.quoteStatus === "verified" ? T("（已逐字核验）") : T("（待核）")}</div>` : ""}<div class="zpa-location">${escapeHtml(card.locationLabel || "")}${card.locations && card.locations.length > 1 ? ` ${T("· 共")} ${card.locations.length} ${T("处出处")}` : ""}</div><div class="zpa-boundary">${escapeHtml(card.boundary || "")}</div>${card.searchTerms && card.searchTerms.length ? `<div class="zpa-meta">${T("检索词：")}${escapeHtml(card.searchTerms.join("、"))}</div>` : ""}${(card.locations || []).map((loc) => loc.pdfPageIndex !== null && loc.status !== "unresolved" ? `<button class="zpa-link" data-navigate-page="${escapeHtml(loc.pdfPageIndex)}">p. ${escapeHtml(loc.pdfPageIndex + 1)} ↗</button>` : "").join("")}</article>`).join("")}</div>`;
   }
 
   function renderNotePreview(draft) {
     const d = draft || {};
     const missing = d.completeness && Array.isArray(d.completeness.missing) ? d.completeness.missing : [];
     const reasons = d.completeness && Array.isArray(d.completeness.reasons) ? d.completeness.reasons : [];
-    return `<div class="zpa-note-preview"><div class="zpa-note-toolbar"><button class="zpa-primary" data-action="save-note">保存为 Zotero 子笔记</button><button class="zpa-secondary" data-action="export-markdown">导出 Markdown</button><button class="zpa-secondary" data-action="copy-note">复制</button><button class="zpa-secondary" data-action="export-annotations-only" data-no-model="true">仅导出标注</button></div><div class="zpa-note-status" data-status="${escapeHtml(d.status || "draft")}">${d.status === "complete" ? "已确认内容" : "可恢复草稿"}</div>${d.notice ? `<div class="zpa-warning">${escapeHtml(d.notice)}</div>` : ""}<textarea class="zpa-note-editor" data-note-editor="">${escapeHtml(d.markdown || "")}</textarea><div class="zpa-completeness">${missing.map((id) => `<span class="zpa-warning">遗漏：${escapeHtml(id)}</span>`).join("")}${reasons.map((reason) => `<span class="zpa-warning">${escapeHtml(reason)}</span>`).join("")}</div>${d.actionsHtml || ""}</div>`;
+    return `<div class="zpa-note-preview"><div class="zpa-note-toolbar"><button class="zpa-primary" data-action="save-note">${T("保存为 Zotero 子笔记")}</button><button class="zpa-secondary" data-action="export-markdown">${T("导出 Markdown")}</button><button class="zpa-secondary" data-action="copy-note">${T("复制")}</button><button class="zpa-secondary" data-action="export-annotations-only" data-no-model="true">${T("仅导出标注")}</button></div><div class="zpa-note-status" data-status="${escapeHtml(d.status || "draft")}">${d.status === "complete" ? T("已确认内容") : T("可恢复草稿")}</div>${d.notice ? `<div class="zpa-warning">${escapeHtml(d.notice)}</div>` : ""}<textarea class="zpa-note-editor" data-note-editor="">${escapeHtml(d.markdown || "")}</textarea><div class="zpa-completeness">${missing.map((id) => `<span class="zpa-warning">${T("遗漏：")}${escapeHtml(id)}</span>`).join("")}${reasons.map((reason) => `<span class="zpa-warning">${escapeHtml(reason)}</span>`).join("")}</div>${d.actionsHtml || ""}</div>`;
   }
 
   function renderCompareControls(comparison) {
     const c = comparison || {};
     const docs = c.documents || [];
-    const prepared = c.prepared || { canCompare: false, reason: "尚未准备比较" };
-    return `<section class="zpa-compare-controls"><div class="zpa-meta">独立可用文献：${escapeHtml(prepared.independentCount || 0)} 篇</div><ul>${docs.map((doc) => `<li><label><input type="checkbox" data-compare-doc="${escapeHtml(doc.documentId)}" ${doc.removed ? "" : 'checked="checked"'} /> ${escapeHtml(doc.shortLabel || "")} · ${escapeHtml(doc.title || doc.documentId)}</label></li>`).join("")}</ul><label><input type="checkbox" data-role="compare-theory" ${c.includeTheory ? 'checked="checked"' : ""} /> 增加第五维“理论脉络”</label><div><button class="zpa-primary" data-action="compare-generate">重新对读</button>${c.table ? `<button class="zpa-secondary" data-action="save-compare-note">保存对读笔记</button>` : ""}</div>${prepared.canCompare ? "" : `<div class="zpa-warning">${escapeHtml(prepared.reason || "独立文献不足两篇")}</div>`}${c.notice ? `<div class="zpa-warning">${escapeHtml(c.notice)}</div>` : ""}</section>`;
+    const prepared = c.prepared || { canCompare: false, reason: T("尚未准备比较") };
+    return `<section class="zpa-compare-controls"><div class="zpa-meta">${T("独立可用文献：")}${escapeHtml(prepared.independentCount || 0)} ${T("篇")}</div><ul>${docs.map((doc) => `<li><label><input type="checkbox" data-compare-doc="${escapeHtml(doc.documentId)}" ${doc.removed ? "" : 'checked="checked"'} /> ${escapeHtml(doc.shortLabel || "")} · ${escapeHtml(doc.title || doc.documentId)}</label></li>`).join("")}</ul><label><input type="checkbox" data-role="compare-theory" ${c.includeTheory ? 'checked="checked"' : ""} /> ${T("增加第五维“理论脉络”")}</label><div><button class="zpa-primary" data-action="compare-generate">${T("重新对读")}</button>${c.table ? `<button class="zpa-secondary" data-action="save-compare-note">${T("保存对读笔记")}</button>` : ""}</div>${prepared.canCompare ? "" : `<div class="zpa-warning">${escapeHtml(prepared.reason || T("独立文献不足两篇"))}</div>`}${c.notice ? `<div class="zpa-warning">${escapeHtml(c.notice)}</div>` : ""}</section>`;
   }
 
   function renderCompare(prepared, table) {
-    if (!prepared || !prepared.canCompare) return `<div class="zpa-warning">${escapeHtml(prepared ? prepared.reason : "尚无可比较文献")}</div>`;
+    if (!prepared || !prepared.canCompare) return `<div class="zpa-warning">${escapeHtml(prepared ? prepared.reason : T("尚无可比较文献"))}</div>`;
     const columns = (table && table.columns) || prepared.documents;
     const rows = (table && table.rows) || prepared.dimensions.map((dimension) => ({ dimension, cells: [] }));
-    return `<div class="zpa-compare-wrap"><table class="zpa-compare"><thead><tr><th>维度</th>${columns.map((doc) => `<th>${escapeHtml(doc.shortLabel || "")} · ${escapeHtml(doc.title || doc.documentId)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr><th>${escapeHtml(row.dimension)}</th>${columns.map((doc) => { const cell = (row.cells || []).find((item) => item.documentId === doc.documentId); return `<td>${cell && cell.location && cell.location.pdfPageIndex !== null ? `<button class="zpa-cell-link" data-navigate-document="${escapeHtml(doc.documentId)}" data-navigate-page="${escapeHtml(cell.location.pdfPageIndex)}">${escapeHtml(cell.text || "")}</button>` : escapeHtml(cell ? cell.text || "作者未讨论" : "材料不足")}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="zpa-compare-wrap"><table class="zpa-compare"><thead><tr><th>${T("维度")}</th>${columns.map((doc) => `<th>${escapeHtml(doc.shortLabel || "")} · ${escapeHtml(doc.title || doc.documentId)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr><th>${escapeHtml(row.dimension)}</th>${columns.map((doc) => { const cell = (row.cells || []).find((item) => item.documentId === doc.documentId); return `<td>${cell && cell.location && cell.location.pdfPageIndex !== null ? `<button class="zpa-cell-link" data-navigate-document="${escapeHtml(doc.documentId)}" data-navigate-page="${escapeHtml(cell.location.pdfPageIndex)}">${escapeHtml(cell.text || "")}</button>` : escapeHtml(cell ? cell.text || T("作者未讨论") : T("材料不足"))}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
 
   function renderSettings() {
-    return `<section class="zpa-card zpa-settings"><button class="zpa-secondary" data-action="close-settings"><span class="zpa-caption">返回</span></button>
+    return `<section class="zpa-card zpa-settings"><button class="zpa-secondary" data-action="close-settings"><span class="zpa-caption">${T("返回")}</span></button>
       <div class="zpa-api-panel"></div></section>`;
   }
 
@@ -186,24 +187,24 @@
   }
 
   function renderReply(text, truncated) {
-    const note = truncated === "interrupted" ? "数据流中断，以下内容不完整。" : truncated ? "回复达到长度上限，以下内容可能不完整。"
-      : "以下为模型原回答，可直接阅读或复制。";
+    const note = truncated === "interrupted" ? T("数据流中断，以下内容不完整。") : truncated ? T("回复达到长度上限，以下内容可能不完整。")
+      : T("以下为模型原回答，可直接阅读或复制。");
     return `<section class="zpa-reply"><div class="zpa-meta">${note}</div>
       ${paragraph(text)}
-      <button type="button" class="zpa-secondary" data-action="copy-reply">复制回答</button> ${truncated ? `<button class="zpa-primary" data-action="retry-request" title="重新调用模型，可能产生费用">${truncated === "interrupted" ? "重试" : "精简重试"}</button>` : ""}</section>`;
+      <button type="button" class="zpa-secondary" data-action="copy-reply">${T("复制回答")}</button> ${truncated ? `<button class="zpa-primary" data-action="retry-request" title="${T("重新调用模型，可能产生费用")}">${truncated === "interrupted" ? T("重试") : T("精简重试")}</button>` : ""}</section>`;
   }
 
   function renderPosition(loc) {
     if (!loc) return "";
-    const label = [loc.printedPage && "印刷页 " + loc.printedPage, loc.section, loc.figure, loc.note, loc.searchPhrase].filter(Boolean).join(" · ");
+    const label = [loc.printedPage && T("印刷页 ") + loc.printedPage, loc.section, loc.figure, loc.note, loc.searchPhrase].filter(Boolean).join(" · ");
     return label ? `<div class="zpa-location">${escapeHtml(label)}</div>` : "";
   }
 
   function preparing(label) {
-    return head("pdf",label,"本地") + '<div class="zpa-status"><i></i>正在读取 PDF 正文和页码…</div>';
+    return head("pdf",label,T("本地")) + "<div class=\"zpa-status\"><i></i>" + T("正在读取 PDF 正文和页码…") + "</div>";
   }
   function stage(run) {
-    return ({waiting:"等待模型响应", buffered:"接口切换为完整返回", thinking:"模型正在思考", receiving:"模型已响应", writing:"正在生成正文"})[run?.progress?.phase] || "等待模型响应";
+    return ({waiting:T("等待模型响应"), buffered:T("接口切换为完整返回"), thinking:T("模型正在思考"), receiving:T("模型已响应"), writing:T("正在生成正文")})[run?.progress?.phase] || T("等待模型响应");
   }
   function elapsed(run) {
     const n = Math.max(0,Math.floor((Date.now() - (run?.started || Date.now())) / 1000));
@@ -220,61 +221,61 @@
       }
     };
     set("stage",stage(run)); set("elapsed",elapsed(run));
-    set("count",run.progress.count ? "已接收 " + run.progress.count + " 个正文字符" : "");
+    set("count",run.progress.count ? T("已接收 ") + run.progress.count + T(" 个正文字符") : "");
     set("preview",run.progress.preview || "");
   }
   function renderLoading(label,scope,model,run) {
     const p = run?.progress || {};
-    return `<section class="zpa-loading">${head(run?.task || "clock",label || "分析","生成中")}
+    return `<section class="zpa-loading">${head(run?.task || "clock",label || T("分析"),T("生成中"))}
       <div class="zpa-meta">${escapeHtml(model)}</div>
-      <div class="zpa-range">${icon("check")}${escapeHtml(scope || "已准备材料")}</div>
+      <div class="zpa-range">${icon("check")}${escapeHtml(scope || T("已准备材料"))}</div>
       <div class="zpa-status"><i></i><strong class="zpa-stage" role="status">${stage(run)}</strong><span class="zpa-space"></span><span class="zpa-elapsed">${elapsed(run)}</span></div>
-      <div class="zpa-preview">${escapeHtml(p.preview)}</div><div class="zpa-count">${p.count ? "已接收 " + p.count + " 个正文字符" : ""}</div>
-      <button class="zpa-secondary" data-action="cancel-task">取消任务</button></section>`;
+      <div class="zpa-preview">${escapeHtml(p.preview)}</div><div class="zpa-count">${p.count ? T("已接收 ") + p.count + T(" 个正文字符") : ""}</div>
+      <button class="zpa-secondary" data-action="cancel-task">${T("取消任务")}</button></section>`;
   }
 
   function renderErrorPanel(error) {
     const e = error || {};
-    return `<section class="zpa-card"><div class="zpa-warning">${escapeHtml(e.message || "任务失败，已保留可恢复草稿")}</div><div class="zpa-meta">${e.code ? `错误类型：${escapeHtml(e.code)}` : ""}${e.retryable ? " · 可重试" : ""}</div>${e.retryable ? `<button class="zpa-primary" data-action="retry-request" title="重新调用模型，可能产生费用">${e.limited ? "精简重试" : "重试"}</button>` : ""}${e.draftPreserved ? `<span class="zpa-meta">草稿已保留，可复制或导出。</span>` : ""}</section>`;
+    return `<section class="zpa-card"><div class="zpa-warning">${escapeHtml(e.message || T("任务失败，已保留可恢复草稿"))}</div><div class="zpa-meta">${e.code ? `${T("错误类型：")}${escapeHtml(e.code)}` : ""}${e.retryable ? T(" · 可重试") : ""}</div>${e.retryable ? `<button class="zpa-primary" data-action="retry-request" title="${T("重新调用模型，可能产生费用")}">${e.limited ? T("精简重试") : T("重试")}</button>` : ""}${e.draftPreserved ? `<span class="zpa-meta">${T("草稿已保留，可复制或导出。")}</span>` : ""}</section>`;
   }
 
   function renderTranslation(result) {
     const r = result || {};
     return `<section class="zpa-translation">
-      <div class="zpa-translate-tools"><button data-action="toggle-translation">${r.displayMode === "translation" ? "原译对照" : "只看译文"}</button><button data-action="copy-translation">${icon("copy")}复制译文</button></div>
-      ${r.displayMode !== "translation" ? `<div class="zpa-meta">原文</div><div class="zpa-original">${escapeHtml(r.original)}</div>` : ""}
-      <div class="zpa-meta">译文</div><div class="zpa-prose">${escapeHtml(r.text)}</div>
+      <div class="zpa-translate-tools"><button data-action="toggle-translation">${r.displayMode === "translation" ? T("原译对照") : T("只看译文")}</button><button data-action="copy-translation">${icon("copy")}${T("复制译文")}</button></div>
+      ${r.displayMode !== "translation" ? `<div class="zpa-meta">${T("原文")}</div><div class="zpa-original">${escapeHtml(r.original)}</div>` : ""}
+      <div class="zpa-meta">${T("译文")}</div><div class="zpa-prose">${escapeHtml(r.text)}</div>
       </section>`;
   }
 
   function renderArgumentCheck(result) {
     const r = result || {};
-    return `<section class="zpa-card"><h3>检验论证</h3>${r.evidenceScope ? `<div><strong>证据范围</strong><div>${escapeHtml(r.evidenceScope)}</div></div>` : ""}${r.supportedConclusion ? `<div><strong>可支持结论</strong><div>${escapeHtml(r.supportedConclusion)}</div></div>` : ""}${(r.alternativeExplanations || []).length ? `<div><strong>替代解释</strong><ul>${r.alternativeExplanations.map((x) => `<li>${escapeHtml(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul></div>` : ""}${(r.waysToDistinguish || []).length ? `<div><strong>区分办法</strong><ul>${r.waysToDistinguish.map((x) => `<li>${escapeHtml(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul></div>` : ""}${r.rawText && !r.structured ? `<div>${escapeHtml(r.rawText)}</div>` : ""}</section>`;
+    return `<section class="zpa-card"><h3>${T("检验论证")}</h3>${r.evidenceScope ? `<div><strong>${T("证据范围")}</strong><div>${escapeHtml(r.evidenceScope)}</div></div>` : ""}${r.supportedConclusion ? `<div><strong>${T("可支持结论")}</strong><div>${escapeHtml(r.supportedConclusion)}</div></div>` : ""}${(r.alternativeExplanations || []).length ? `<div><strong>${T("替代解释")}</strong><ul>${r.alternativeExplanations.map((x) => `<li>${escapeHtml(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul></div>` : ""}${(r.waysToDistinguish || []).length ? `<div><strong>${T("区分办法")}</strong><ul>${r.waysToDistinguish.map((x) => `<li>${escapeHtml(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul></div>` : ""}${r.rawText && !r.structured ? `<div>${escapeHtml(r.rawText)}</div>` : ""}</section>`;
   }
 
   function renderAnnotationExport(records, html) {
-    const cards = (records || []).map((record) => `<article class="zpa-card" data-annotation-id="${escapeHtml(record.annotationID || "")}"><strong>${escapeHtml(record.localCode)} · ${escapeHtml(record.annotationType || "highlight")}</strong><div>${escapeHtml(record.text || "")}</div>${record.comment ? `<div class="zpa-meta">我的批注：${escapeHtml(record.comment)}</div>` : ""}<div class="zpa-meta">${escapeHtml(record.location && record.location.pdfPageIndex !== null ? `PDF 第 ${record.location.pdfPageIndex + 1} 页` : "位置待核")}</div></article>`).join("");
-    return `<section><div class="zpa-meta">仅导出标注：本地处理，外部请求 0 次。</div>${(records || []).length ? `<div class="zpa-note-toolbar"><button class="zpa-secondary" data-action="copy-annotations">复制标注</button><button class="zpa-secondary" data-action="download-annotations">下载标注 HTML</button></div>${cards}` : `<div class="zpa-warning">当前附件没有可导出标注。</div>`}</section>`;
+    const cards = (records || []).map((record) => `<article class="zpa-card" data-annotation-id="${escapeHtml(record.annotationID || "")}"><strong>${escapeHtml(record.localCode)} · ${escapeHtml(record.annotationType || "highlight")}</strong><div>${escapeHtml(record.text || "")}</div>${record.comment ? `<div class="zpa-meta">${T("我的批注：")}${escapeHtml(record.comment)}</div>` : ""}<div class="zpa-meta">${escapeHtml(record.location && record.location.pdfPageIndex !== null ? `${T("PDF 第")} ${record.location.pdfPageIndex + 1} ${T("页")}` : T("位置待核"))}</div></article>`).join("");
+    return `<section><div class="zpa-meta">${T("仅导出标注：本地处理，外部请求 0 次。")}</div>${(records || []).length ? `<div class="zpa-note-toolbar"><button class="zpa-secondary" data-action="copy-annotations">${T("复制标注")}</button><button class="zpa-secondary" data-action="download-annotations">${T("下载标注 HTML")}</button></div>${cards}` : `<div class="zpa-warning">${T("当前附件没有可导出标注。")}</div>`}</section>`;
   }
 
   function renderDockState(state) {
     const s = state || {};
     const selected = s.selection;
     const multiple = s.selectedItems?.length > 1;
-    const title = s.running?.title || s.title || "未选择文献";
+    const title = s.running?.title || s.title || T("未选择文献");
     const header = `<header class="zpa-header">${icon("pdf")}<span title="${escapeHtml(title)}">${escapeHtml(title)}</span>
-      <button class="zpa-tool zpa-selection-chip" data-action="clear-selection" title="${escapeHtml(selectionTitle(selected))}" aria-label="清除选区"${selected ? "" : ' hidden="hidden"'}>${escapeHtml(selectionLabel(selected))}</button>
-      <small>${escapeHtml(s.running && s.documentId !== s.running.documentId ? "原文献" : s.locationLabel)}</small>
-      ${s.dockManager?.useItemPaneSections ? "" : `<button class="zpa-tool" aria-label="设置" title="API 设置" data-action="settings">${icon("settings")}</button>`}</header>`;
+      <button class="zpa-tool zpa-selection-chip" data-action="clear-selection" title="${escapeHtml(selectionTitle(selected))}" aria-label="${T("清除选区")}"${selected ? "" : ' hidden="hidden"'}>${escapeHtml(selectionLabel(selected))}</button>
+      <small>${escapeHtml(s.running && s.documentId !== s.running.documentId ? T("原文献") : s.locationLabel)}</small>
+      ${s.dockManager?.useItemPaneSections ? "" : `<button class="zpa-tool" aria-label="${T("设置")}" title="${T("API 设置")}" data-action="settings">${icon("settings")}</button>`}</header>`;
     const nav = renderEntryGrid(s) + (multiple ? `<div class="zpa-entry-row">` + entryButton(SCENARIO_ENTRIES.multiSelect[0],s,"zpa-secondary") + "</div>" : "");
     const check = !s.running && s.result?.task === "researchLogic" && !s.result.stale && s.selectedJudgmentId
-      ? `<button class="zpa-primary" data-action="argumentCheck">` + icon("argumentCheck") + "检验论证</button>" : "";
-    const ask = `<footer class="zpa-ask"><textarea rows="2" data-role="question" aria-label="论文提问" placeholder="哪里没读懂？直接问 AI…" title="Enter 发送，Shift + Enter 换行">` + escapeHtml(s.question || "") +
-      `</textarea><div><small data-role="ask-context">` + (selected ? "仅发送选文" : "发送可读全文") +
-      `</small><span class="zpa-space"></span><button class="zpa-primary" title="发送问题" aria-label="发送问题" data-action="ask"` + (s.running ? ' disabled="disabled"' : "") + ">" + icon("arrow") +
-      `</button></div></footer><div class="pl-motto">保留你思考的权利。</div>`;
-    const hint = `<div class="zpa-select-hint" role="status"` + (s.selectionHint ? "" : ' hidden="hidden"') + ">请先在 PDF 中选中文字，再点击按钮。</div>";
-    return '<div class="zpa-dock">' + (s.settingsOpen ? "" : header + nav + hint + renderHistory(s.historyInfo))
+      ? `<button class="zpa-primary" data-action="argumentCheck">` + icon("argumentCheck") + T("检验论证") + "</button>" : "";
+    const ask = `<footer class="zpa-ask"><textarea rows="2" data-role="question" aria-label="${T("论文提问")}" placeholder="${T("哪里没读懂？直接问 AI…")}" title="${T("Enter 发送，Shift + Enter 换行")}">` + escapeHtml(s.question || "") +
+      `</textarea><div><small data-role="ask-context">` + (selected ? T("仅发送选文") : T("发送可读全文")) +
+      `</small><span class="zpa-space"></span><button class="zpa-primary" title="${T("发送问题")}" aria-label="${T("发送问题")}" data-action="ask"` + (s.running ? ' disabled="disabled"' : "") + ">" + icon("arrow") +
+      `</button></div></footer><div class="pl-motto">${T("保留你思考的权利。")}</div>`;
+    const hint = `<div class="zpa-select-hint" role="status"` + (s.selectionHint ? "" : ' hidden="hidden"') + ">" + T("请先在 PDF 中选中文字，再点击按钮。") + "</div>";
+    return '<div class="zpa-dock" lang="' + (globalThis.ZPA?.i18n?.code || "zh-CN") + '">' + (s.settingsOpen ? "" : header + nav + hint + renderHistory(s.historyInfo))
       + '<div class="zpa-scroll">' + (s.resultHtml || home()) + check + '</div>' + (s.settingsOpen ? "" : ask) + '</div>';
   }
 
@@ -382,6 +383,9 @@
 .zpa-dock-host .zpa-dock .zpa-history button.zpa-tool:disabled{color:var(--m)!important;opacity:.55}
 .zpa-dock .zpa-history .zpa-icon{width:14px;height:14px}
 .zpa-dock .zpa-history.zpa-resume{justify-content:center}
+.zpa-dock-host .zpa-dock .zpa-entry-row button .zpa-caption,
+.zpa-dock-host .zpa-dock .zpa-entry-row button span,.zpa-config-surface .zpa-caption{white-space:normal!important;overflow-wrap:anywhere;line-height:1.25}
+.zpa-dock-host .zpa-dock .zpa-entry-row button{height:auto!important;min-height:34px!important}
 @container(max-width:275px){.zpa-dock-host .zpa-dock .zpa-entry-row button{padding-inline:6px 3px!important}.zpa-dock .zpa-entry-row button .zpa-icon{margin-inline-end:4px}.zpa-dock .zpa-header small{display:none}}
 @media(prefers-color-scheme:dark){.zpa-dock-host .zpa-dock{--t:#f4eef9;--m:#c6bacc;--bg:#242227;--b:#4e4754;--card:#302c34;--soft:#48334c;--accent:#ebaef6;--p:#811590}}
 

@@ -23,6 +23,7 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function (identity, locations, scopes, merge, compare, searchIndex, validator) {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   const TASK_PREFIXES = Object.freeze({
     researchMethods: "M",
@@ -116,19 +117,19 @@
     const total = info.expectedPageCount;
     const chars = (model.text || "").replace(/\s/g, "").length;
     const readable = (model.pages || []).filter(p => p.text.trim()).length;
-    const pageList = indexes => indexes.slice(0, 12).map(i => i + 1).join("、") + (indexes.length > 12 ? " 等" : "");
+    const pageList = indexes => indexes.slice(0, 12).map(i => i + 1).join("、") + (indexes.length > 12 ? T(" 等") : "");
     const issues = [];
     if (info.truncated) issues.push(info.extractedPages != null && total
-      ? "Zotero 仅提取了 " + info.extractedPages + "/" + total + " 页" : "提取结果已截断");
-    if (info.missingPages?.length) issues.push("缺少 PDF 第 " + pageList(info.missingPages) + " 页");
-    if (info.emptyPages?.length) issues.push("PDF 第 " + pageList(info.emptyPages) + " 页未提取到文字，可能是空白页或图片页");
-    if (info.outOfOrder) issues.push("原始页序异常，已按 PDF 页序排列");
-    if (info.duplicatePageIndexes?.length) issues.push("存在重复页码");
-    if (info.needsPageMapping) issues.push("无法核实各页边界，按正文分析，使用节名或原文短语定位");
-    if (!issues.length && model.partial) issues.push("只能确认已提取的文字，全文范围待核");
-    const range = readable ? "PDF 可读 " + readable + (total ? "/" + total : "") + " 页"
-      : (total && info.extractedPages === total ? "Zotero 已处理 " + total + " 页" : "已提取正文");
-    return { label: range + " · " + chars + " 个非空白字符", reason: issues.join("。") };
+      ? T("Zotero 仅提取了 ") + info.extractedPages + "/" + total + T(" 页") : T("提取结果已截断"));
+    if (info.missingPages?.length) issues.push(T("缺少 PDF 第 ") + pageList(info.missingPages) + T(" 页"));
+    if (info.emptyPages?.length) issues.push(T("PDF 第 ") + pageList(info.emptyPages) + T(" 页未提取到文字，可能是空白页或图片页"));
+    if (info.outOfOrder) issues.push(T("原始页序异常，已按 PDF 页序排列"));
+    if (info.duplicatePageIndexes?.length) issues.push(T("存在重复页码"));
+    if (info.needsPageMapping) issues.push(T("无法核实各页边界，按正文分析，使用节名或原文短语定位"));
+    if (!issues.length && model.partial) issues.push(T("只能确认已提取的文字，全文范围待核"));
+    const range = readable ? T("PDF 可读 ") + readable + (total ? "/" + total : "") + T(" 页")
+      : (total && info.extractedPages === total ? T("Zotero 已处理 ") + total + T(" 页") : T("已提取正文"));
+    return { label: range + " · " + chars + T(" 个非空白字符"), reason: issues.join("。") };
   }
 
   function buildDocumentModel(context, fullText, options) {
@@ -186,7 +187,7 @@
         recordId: `${documentId}:${localCode}`,
         documentId,
         localCode,
-        title: `个人标注 · ${annotation.type || "highlight"}`,
+        title: `${T("个人标注 ·")} ${annotation.type || "highlight"}`,
         kind: "personalAnnotation",
         sourceType: "personalAnnotation",
         text: annotation.text || "",
@@ -667,7 +668,8 @@
   }
 
   function appendAnnotationsSection(markdown, annotations) {
-    const base = String(markdown || "").replace(/\n##\s*(?:十二|七)、个人标注与批注[\s\S]*$/, "").trimEnd();
+    const clean = globalThis.ZPA?.i18n?.stripAnnotations(markdown) ?? markdown;
+    const base = String(clean || "").replace(/\n##\s*(?:十二|七)、个人标注与批注[\s\S]*$/, "").trimEnd();
     const unique = [];
     const seen = new Set();
     for (const annotation of annotations || []) {
@@ -679,20 +681,20 @@
     if (!unique.length) return base;
     const lines = [
       "",
-      /^## 十一、综述备用段与回查清单/m.test(base) ? "## 十二、个人标注与批注" : "## 七、个人标注与批注",
+      /^## 十一、综述备用段与回查清单/m.test(base) ? T("## 十二、个人标注与批注") : T("## 七、个人标注与批注"),
       "",
-      "> 本节由插件在本地按标注 ID 去重生成，不调用模型。读者文字与 AI 分析分开保存。",
+      T("> 本节由插件在本地按标注 ID 去重生成，不调用模型。读者文字与 AI 分析分开保存。"),
       ""
     ];
     for (const annotation of unique) {
-      const typeLabel = annotation.annotationType === "underline" ? "下划线" : annotation.annotationType === "comment" ? "批注" : "高亮";
-      const page = annotation.location && annotation.location.pdfPageLabel ? ` · ${annotation.location.pdfPageLabel}` : (annotation.location && annotation.location.pdfPageIndex !== null ? ` · PDF 第 ${annotation.location.pdfPageIndex + 1} 页` : "");
+      const typeLabel = annotation.annotationType === "underline" ? T("下划线") : annotation.annotationType === "comment" ? T("批注") : T("高亮");
+      const page = annotation.location && annotation.location.pdfPageLabel ? ` · ${annotation.location.pdfPageLabel}` : (annotation.location && annotation.location.pdfPageIndex !== null ? ` ${T("· PDF 第")} ${annotation.location.pdfPageIndex + 1} ${T("页")}` : "");
       lines.push(`### ${annotation.localCode}　${typeLabel}${page}`);
       lines.push("");
       if (annotation.text) lines.push(`> ${escapeMarkdown(annotation.text)}`);
       if (annotation.comment) {
         lines.push("");
-        lines.push(`**我的批注**　${escapeMarkdown(annotation.comment)}`);
+        lines.push(`${T("**我的批注**")}　${escapeMarkdown(annotation.comment)}`);
       }
       lines.push("");
     }
@@ -707,7 +709,7 @@
       if (seen.has(key)) continue;
       seen.add(key);
       const page = annotation.location && annotation.location.pdfPageLabel ? ` · ${annotation.location.pdfPageLabel}` : "";
-      blocks.push(`<blockquote data-annotation-id="${String(annotation.annotationID || annotation.localCode || "").replace(/[&<>"']/g, "")}" data-local-code="${String(annotation.localCode || "")}"><strong>${String(annotation.localCode || "")}${page}</strong><br>${String(annotation.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}${annotation.comment ? `<br><em>我的批注：${String(annotation.comment).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</em>` : ""}</blockquote>`);
+      blocks.push(`<blockquote data-annotation-id="${String(annotation.annotationID || annotation.localCode || "").replace(/[&<>"']/g, "")}" data-local-code="${String(annotation.localCode || "")}"><strong>${String(annotation.localCode || "")}${page}</strong><br>${String(annotation.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}${annotation.comment ? `<br><em>${T("我的批注：")}${String(annotation.comment).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</em>` : ""}</blockquote>`);
     }
     return blocks.join("\n");
   }
@@ -735,7 +737,7 @@
       hasOldAnalysisOnly: Boolean(opts.hasOldAnalysisOnly)
     });
     const draft = {
-      title: opts.title || model.title || "文献笔记",
+      title: opts.title || model.title || T("文献笔记"),
       status: "draft",
       markdown,
       sections,
@@ -801,7 +803,7 @@
     }));
     const material = {
       question,
-      scopeLabel: opts.scopeLabel || "当前文献",
+      scopeLabel: opts.scopeLabel || T("当前文献"),
       records: selected
     };
     const labels = new Map();

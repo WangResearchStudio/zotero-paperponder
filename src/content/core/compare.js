@@ -6,14 +6,15 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
-  const DEFAULT_DIMENSIONS = Object.freeze(["核心观点", "材料与方法", "分歧和证据边界", "未决问题"]);
-  const OPTIONAL_DIMENSION = "理论脉络";
+  const defaultDimensions = () => Object.freeze([T("核心观点"), T("材料与方法"), T("分歧和证据边界"), T("未决问题")]);
+  const optionalDimension = () => T("理论脉络");
 
   function dimensionList(options) {
     const opts = options || {};
-    const dims = DEFAULT_DIMENSIONS.slice();
-    if (opts.includeTheory) dims.push(OPTIONAL_DIMENSION);
+    const dims = defaultDimensions().slice();
+    if (opts.includeTheory) dims.push(optionalDimension());
     return Object.freeze(dims);
   }
 
@@ -58,7 +59,7 @@
       duplicateGroups,
       independentCount: independentAvailable.size,
       missingFullText: active.filter((doc) => available.indexOf(doc) < 0).map((doc) => doc.documentId || doc.id),
-      reason: sufficient ? "" : "可用的独立文献不足两篇；请列明同篇异版、缺全文或移除造成的缺口，不开始正式比较。"
+      reason: sufficient ? "" : T("可用的独立文献不足两篇；请列明同篇异版、缺全文或移除造成的缺口，不开始正式比较。")
     });
   }
 
@@ -84,7 +85,7 @@
       dimension,
       cells: prepared.documents.map((doc) => {
         const cell = normalized.find((item) => item.dimension === dimension && item.documentId === doc.documentId);
-        return cell || { documentId: doc.documentId, dimension, status: "not-discussed", text: "作者未讨论", location: null };
+        return cell || { documentId: doc.documentId, dimension, status: "not-discussed", text: T("作者未讨论"), location: null };
       })
     }));
     return { ok: true, status: "complete", table: { columns: prepared.documents, dimensions: prepared.dimensions, rows }, issues: [] };
@@ -126,8 +127,8 @@
   }
 
   return {
-    DEFAULT_DIMENSIONS,
-    OPTIONAL_DIMENSION,
+    get DEFAULT_DIMENSIONS(){ return defaultDimensions(); },
+    get OPTIONAL_DIMENSION(){ return optionalDimension(); },
     dimensionList,
     prepareComparison,
     buildComparisonTable,

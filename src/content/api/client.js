@@ -6,6 +6,7 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function (errors) {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   // Zotero.HTTP uses only aborted + abort listeners. Some bootstrap sandboxes
   // expose neither the browser constructor nor a global window.
@@ -33,20 +34,20 @@
   }
 
   function normalizeBaseUrl(value) {
-    if (typeof value !== "string" || !value.trim()) throw new Error("API 地址不能为空");
+    if (typeof value !== "string" || !value.trim()) throw new Error(T("API 地址不能为空"));
     let url;
-    try { url = new URL(value.trim()); } catch (_error) { throw new Error("API 地址格式无效"); }
-    if (url.protocol !== "https:") throw new Error("首版仅允许 HTTPS API 地址");
-    if (url.username || url.password) throw new Error("API 地址不得嵌入用户名或密码");
+    try { url = new URL(value.trim()); } catch (_error) { throw new Error(T("API 地址格式无效")); }
+    if (url.protocol !== "https:") throw new Error(T("首版仅允许 HTTPS API 地址"));
+    if (url.username || url.password) throw new Error(T("API 地址不得嵌入用户名或密码"));
     // Only a non-secret API version is supported in the query. Never save a signed URL.
     if (url.hash || Array.from(url.searchParams).some(([k,v]) =>
         !/^api-version$/i.test(k) || !/^(?:v?\d+(?:[.-]\d+)*(?:-preview)?|preview)$/i.test(v))) {
-      throw new Error("请使用基础地址，不要附带令牌或参数（可保留 api-version）。");
+      throw new Error(T("请使用基础地址，不要附带令牌或参数（可保留 api-version）。"));
     }
     let path;
-    try { path = decodeURIComponent(url.pathname); } catch (_) { throw new Error("API 路径编码无效"); }
+    try { path = decodeURIComponent(url.pathname); } catch (_) { throw new Error(T("API 路径编码无效")); }
     if (/(?:^|\/)(?:sk-[a-z0-9_-]{8,}|bearer\s+|(?:api[-_]?key|access[-_]?token|secret|token)[=/]|eyJ[\w-]+\.[\w-]+\.)/i.test(path))
-      throw new Error("地址中疑似含有凭据，请只填写接口基础路径。");
+      throw new Error(T("地址中疑似含有凭据，请只填写接口基础路径。"));
     url.pathname = url.pathname.replace(/\/+$/, "");
     return url.search ? url.toString() : url.toString().replace(/\/+$/, "");
   }
@@ -64,7 +65,7 @@
 
   function cleanKey(value) {
     const key = String(value || "").trim().replace(/^Bearer\s+/i, "").trim();
-    if (/\s/.test(key)) throw new Error("密钥中含有空格或换行，请重新粘贴");
+    if (/\s/.test(key)) throw new Error(T("密钥中含有空格或换行，请重新粘贴"));
     return key;
   }
 
@@ -74,22 +75,22 @@
     try { decoded = decodeURIComponent(fields[0]); } catch (_) { decoded = fields[0]; }
     if (fields.concat(decoded).some(x => (apiKey && (x === apiKey || (apiKey.length >= 6 && x.includes(apiKey))))
         || /(?:^|[^a-z0-9])(?:sk-[a-z0-9_-]{12,}|Bearer\s+\S+)/i.test(x))) {
-      throw new Error("地址、供应商或模型栏疑似包含密钥，请清除后单独填入密钥栏。");
+      throw new Error(T("地址、供应商或模型栏疑似包含密钥，请清除后单独填入密钥栏。"));
     }
   }
 
   function validateConfig(config) {
-    if (!config || typeof config !== "object") throw new Error("API 配置缺失");
+    if (!config || typeof config !== "object") throw new Error(T("API 配置缺失"));
     const baseUrl = normalizeBaseUrl(config.baseUrl);
     const model = String(config.model || "").trim();
-    if (!model) throw new Error("模型名称不能为空");
+    if (!model) throw new Error(T("模型名称不能为空"));
     const apiKey = cleanKey(config.apiKey);
     guardMetadata(config, apiKey);
     const origin = originOf(baseUrl);
     const authorizedOrigin = config.authorizedOrigin || "";
-    if (apiKey && !authorizedOrigin) throw new Error("保存密钥前必须确认授权域名");
-    if (apiKey && authorizedOrigin !== origin) throw new Error("密钥登记域名与当前 API 地址不一致，请重新确认");
-    if (config.provider && !String(config.provider).trim()) throw new Error("供应商名称无效");
+    if (apiKey && !authorizedOrigin) throw new Error(T("保存密钥前必须确认授权域名"));
+    if (apiKey && authorizedOrigin !== origin) throw new Error(T("密钥登记域名与当前 API 地址不一致，请重新确认"));
+    if (config.provider && !String(config.provider).trim()) throw new Error(T("供应商名称无效"));
     return Object.freeze({
       provider: String(config.provider || "openai-compatible"),
       baseUrl,
@@ -140,7 +141,7 @@
     if (Array.isArray(data)) raw = data;
     else if (data && Array.isArray(data.data)) raw = data.data;
     else if (data && Array.isArray(data.models)) raw = data.models;
-    else throw new errors.ZpaError(errors.ERROR_CODES.RESPONSE_FORMAT, "模型列表响应格式无效", {}, false);
+    else throw new errors.ZpaError(errors.ERROR_CODES.RESPONSE_FORMAT, T("模型列表响应格式无效"), {}, false);
 
     const seen = new Set();
     const models = [];
@@ -174,7 +175,7 @@
         ? String(response.headers.get("content-type") || "").toLowerCase()
         : "";
       if (contentType.includes("text/html")) {
-        return "服务返回了 HTML 页面而不是 API JSON：请检查 API 地址是否为网页入口，聊天端点通常以 /v1/chat/completions 结尾";
+        return T("服务返回了 HTML 页面而不是 API JSON：请检查 API 地址是否为网页入口，聊天端点通常以 /v1/chat/completions 结尾");
       }
     } catch (_error) {}
     return "";
@@ -206,19 +207,19 @@
     let abortFromCaller = null;
 
     try {
-      if (!fetchFn) throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, "当前环境没有可用的 fetch 实现", {}, false);
+      if (!fetchFn) throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, T("当前环境没有可用的 fetch 实现"), {}, false);
       const baseUrl = normalizeBaseUrl(input.baseUrl);
       guardMetadata(input, apiKey);
       const origin = originOf(baseUrl);
       const authorizedOrigin = String(input.authorizedOrigin || "");
       if (apiKey && !authorizedOrigin) {
-        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, "获取模型列表前必须确认授权域名", {}, false);
+        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, T("获取模型列表前必须确认授权域名"), {}, false);
       }
       if (apiKey && authorizedOrigin !== origin) {
-        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, "密钥授权域名与当前 API 地址不一致", {}, false);
+        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, T("密钥授权域名与当前 API 地址不一致"), {}, false);
       }
       if (opts.signal && opts.signal.aborted) {
-        throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, "获取模型列表已取消", {}, false);
+        throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, T("获取模型列表已取消"), {}, false);
       }
 
       controller = makeController();
@@ -251,7 +252,7 @@
         const retryAfter = response && response.headers && response.headers.get ? response.headers.get("retry-after") : null;
         const classified = errors.classifyStatus(status, retryAfter);
         classified.message = [404, 405].includes(status)
-          ? "模型列表接口不可用（HTTP " + status + "），请检查路径或手动指定模型后测试连接"
+          ? T("模型列表接口不可用（HTTP ") + status + T("），请检查路径或手动指定模型后测试连接")
           : responseProblemMessage(response, classified);
         throw classified;
       }
@@ -263,16 +264,16 @@
       try {
         data = await response.json();
       } catch (error) {
-        throw new errors.ZpaError(errors.ERROR_CODES.RESPONSE_FORMAT, "模型列表响应无法解析（不是有效 JSON）", {}, false);
+        throw new errors.ZpaError(errors.ERROR_CODES.RESPONSE_FORMAT, T("模型列表响应无法解析（不是有效 JSON）"), {}, false);
       }
       const models = parseModelList(data).filter(name => !apiKey || !name.includes(apiKey));
       return { models, endpoint };
     } catch (error) {
       if (timedOut) {
-        throw new errors.ZpaError(errors.ERROR_CODES.TIMEOUT, "获取模型列表超时", {}, true);
+        throw new errors.ZpaError(errors.ERROR_CODES.TIMEOUT, T("获取模型列表超时"), {}, true);
       }
       if (opts.signal && opts.signal.aborted) {
-        throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, "获取模型列表已取消", {}, false);
+        throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, T("获取模型列表已取消"), {}, false);
       }
       throw sanitizeError(errors.normalizeError(error, false), secrets);
     } finally {
@@ -352,7 +353,7 @@
       if (!final) return;
       const interrupted = damaged || failed || (!done && !finish);
       if (interrupted && !cleanAnswer(content)) throw new errors.ZpaError(errors.ERROR_CODES.NETWORK,
-        "模型连接中断，未收到完整回答。请重试。", {}, true);
+        T("模型连接中断，未收到完整回答。请重试。"), {}, true);
       return { choices: [{ message: { content }, finish_reason: interrupted ? "interrupted" : finish }], usage };
     }
     return read;
@@ -394,10 +395,10 @@
     }
 
     ensureReady() {
-      if (!this.fetch) throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, "当前环境没有可用的 fetch 实现", {}, false);
-      if (this.cancelled) throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, "任务已取消", {}, false);
+      if (!this.fetch) throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, T("当前环境没有可用的 fetch 实现"), {}, false);
+      if (this.cancelled) throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, T("任务已取消"), {}, false);
       if (this.config.apiKey && this.config.authorizedOrigin !== this.config.origin) {
-        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, "密钥授权域名不匹配", {}, false);
+        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, T("密钥授权域名不匹配"), {}, false);
       }
     }
 
@@ -444,14 +445,14 @@
         if (fallback && !controller.signal.aborted) {
           if (opts.beforeFallback && !await opts.beforeFallback()) {
             throw new errors.ZpaError(errors.ERROR_CODES.CONFIG,
-              "附件、选区或接口已变化，已停止重试。请重新打开当前文献。", {}, false);
+              T("附件、选区或接口已变化，已停止重试。请重新打开当前文献。"), {}, false);
           }
-          if (controller.signal.aborted) throw Object.assign(new Error("请求已取消"), {name:"AbortError"});
+          if (controller.signal.aborted) throw Object.assign(new Error(T("请求已取消")), {name:"AbortError"});
           this.requests++;
           report({ phase: "buffered" });
           response = await post(fallback);
         }
-        if (controller.signal.aborted) { const e = new Error("请求已取消"); e.name = "AbortError"; throw e; }
+        if (controller.signal.aborted) { const e = new Error(T("请求已取消")); e.name = "AbortError"; throw e; }
         if (!response || !response.ok) {
           const status = response ? response.status : 0;
           const retryAfter = response && response.headers && response.headers.get ? response.headers.get("retry-after") : null;
@@ -471,17 +472,17 @@
           } else data = await response.json();
         } catch (error) {
           if (error instanceof errors.ZpaError) throw error;
-          throw new errors.ZpaError(errors.ERROR_CODES.RESPONSE_FORMAT, "无法读取模型返回的 JSON 或数据流。", {}, true);
+          throw new errors.ZpaError(errors.ERROR_CODES.RESPONSE_FORMAT, T("无法读取模型返回的 JSON 或数据流。"), {}, true);
         }
         const choice = data?.choices?.[0];
         const content = cleanAnswer(publicText(choice?.message?.content ?? choice?.text));
         const limited = ["length","max_tokens","max_output_tokens"].includes(choice?.finish_reason);
         if (!content) {
           const message = limited
-            ? "模型已用完输出长度上限，尚未返回正文。可精简重试，服务商仍可能限制输出。"
+            ? T("模型已用完输出长度上限，尚未返回正文。可精简重试，服务商仍可能限制输出。")
             : choice?.finish_reason === "content_filter" || choice?.message?.refusal
-              ? "模型拒绝了本次请求，未生成正文。"
-              : "模型没有返回可显示的正文，请重试或更换聊天模型。";
+              ? T("模型拒绝了本次请求，未生成正文。")
+              : T("模型没有返回可显示的正文，请重试或更换聊天模型。");
           throw new errors.ZpaError(errors.ERROR_CODES.RESPONSE_FORMAT, message, { limited }, true);
         }
         const usage = data.usage || {};
@@ -498,7 +499,7 @@
         };
       } catch (error) {
         const normalized = timedOut && !this.cancelled
-          ? new errors.ZpaError(errors.ERROR_CODES.TIMEOUT, "请求超时", {}, true)
+          ? new errors.ZpaError(errors.ERROR_CODES.TIMEOUT, T("请求超时"), {}, true)
           : errors.normalizeError(error, this.cancelled);
         this.lastError = { code: normalized.code, message: redactText(normalized.message, [this.config.apiKey]), retryable: normalized.retryable };
         throw sanitizeError(normalized, [this.config.apiKey]);
@@ -510,13 +511,13 @@
 
     async testConnection() {
       return this.requestChat([
-        { role: "user", content: "连接测试，请只回复 OK。" }
+        { role: "user", content: T("连接测试，请只回复 OK。") }
       ], { testOnly: true, timeoutMs: 30000 });
     }
 
     async complete(taskPrompt, options) {
       if (!taskPrompt || typeof taskPrompt.system !== "string" || typeof taskPrompt.user !== "string") {
-        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, "请求必须包含 system 与 user", {}, false);
+        throw new errors.ZpaError(errors.ERROR_CODES.CONFIG, T("请求必须包含 system 与 user"), {}, false);
       }
       return this.requestChat([
         { role: "system", content: taskPrompt.system },
@@ -530,8 +531,8 @@
       if (!Array.isArray(batches)) throw new Error("batches must be an array");
       for (let index = 0; index < batches.length; index++) {
         if (this.cancelled) {
-          this.lastError = { code: errors.ERROR_CODES.CANCELLED, message: "任务已取消，未发送后续批次", retryable: false };
-          throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, `任务已取消，剩余 ${batches.length - index} 批未发送`, {}, false);
+          this.lastError = { code: errors.ERROR_CODES.CANCELLED, message: T("任务已取消，未发送后续批次"), retryable: false };
+          throw new errors.ZpaError(errors.ERROR_CODES.CANCELLED, `${T("任务已取消，剩余")} ${batches.length - index} ${T("批未发送")}`, {}, false);
         }
         const result = await this.complete(batches[index], opts.batchOptions || {});
         results.push(Object.assign({ batchIndex: index }, result));

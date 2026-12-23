@@ -6,6 +6,7 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const T = text => globalThis.ZPA?.i18n?.t(text) ?? text;
 
   function asNonNegativeInt(value) {
     return Number.isInteger(value) && value >= 0 ? value : null;
@@ -55,22 +56,22 @@
   function formatLocation(input) {
     const loc = normalizeLocation(input);
     const parts = [];
-    if (loc.printedPage) parts.push(`印刷页 ${loc.printedPage}`);
-    if (loc.pdfPageIndex !== null) parts.push(loc.pdfPageLabel || `PDF 第 ${loc.pdfPageIndex + 1} 页`);
+    if (loc.printedPage) parts.push(`${T("印刷页")} ${loc.printedPage}`);
+    if (loc.pdfPageIndex !== null) parts.push(loc.pdfPageLabel || `${T("PDF 第")} ${loc.pdfPageIndex + 1} ${T("页")}`);
     if (loc.section) parts.push(loc.section);
     if (loc.figure) parts.push(loc.figure);
     if (loc.note) parts.push(loc.note);
-    if (loc.searchPhrase) parts.push(`检索词“${loc.searchPhrase}”`);
-    return parts.length ? parts.join("，") : "位置待核";
+    if (loc.searchPhrase) parts.push(`${T("检索词“")}${loc.searchPhrase}”`);
+    return parts.length ? parts.join("，") : T("位置待核");
   }
 
   function readerTarget(location, attachmentItemID) {
     const loc = normalizeLocation(location);
     if (loc.status === "unresolved" || loc.pdfPageIndex === null) {
-      return Object.freeze({ navigable: false, reason: "无法精确定位，禁止伪造跳转", location: loc });
+      return Object.freeze({ navigable: false, reason: T("无法精确定位，禁止伪造跳转"), location: loc });
     }
     if (attachmentItemID === undefined || attachmentItemID === null || attachmentItemID === "") {
-      return Object.freeze({ navigable: false, reason: "缺少真实附件标识，禁止伪造跳转", location: loc });
+      return Object.freeze({ navigable: false, reason: T("缺少真实附件标识，禁止伪造跳转"), location: loc });
     }
     return Object.freeze({ navigable: true, attachmentItemID, pageIndex: loc.pdfPageIndex, location: loc });
   }

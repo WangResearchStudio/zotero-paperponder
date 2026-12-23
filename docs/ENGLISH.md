@@ -22,7 +22,7 @@ Check **Help → About Zotero** or the Zotero menu on macOS. This build targets 
 <a id="package"></a>
 ## Step 2　Install Paper Lens
 
-1. [Download the XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/raw/009cc0150eabd2e651b84e5d39f44f3c160f8250/packages/paper-lens-0.1.19.xpi) or open [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi) and click **Download raw file** in the upper right. Keep the XPI intact.
+1. [Download the XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/releases/download/v0.1.19/paper-lens-0.1.19.xpi) or open [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi) and click **Download raw file** in the upper right. Keep the XPI intact.
 2. Open **Tools → Plugins** in Zotero. Drag the XPI into that window or choose **Install Plugin From File** from the gear menu.
 3. Complete the prompts. Check **Paper Lens 0.1.19** is enabled. Restart if prompted.
 4. Double-click a PDF to open it in the built-in reader. Expand the right sidebar and look for the purple book icon and Paper Lens. If the library is empty, [add your first attachment](ENGLISH.md#first).

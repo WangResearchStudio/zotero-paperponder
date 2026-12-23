@@ -22,7 +22,7 @@
 <a id="package"></a>
 ## 第二步　安装 Paper Lens
 
-1. 点击[下载 XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/raw/009cc0150eabd2e651b84e5d39f44f3c160f8250/packages/paper-lens-0.1.19.xpi)。也可以打开 [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
+1. 点击[下载 XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/releases/download/v0.1.19/paper-lens-0.1.19.xpi)。也可以打开 [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
 2. 在 Zotero 菜单打开「工具 → 插件」，把 XPI 拖进窗口。也可点击窗口右上角的齿轮，选择「从文件安装插件」，找到刚下载的文件。
 3. 根据提示完成安装。检查列表中 **Paper Lens 0.1.19** 已启用，若提示重启就退出并重新打开 Zotero。
 4. 双击文库中的 PDF，用 Zotero 内置阅读器打开。展开右侧栏，找到紫色书本图标和 **Paper Lens**。空文库可先[添加一篇带 PDF 的文献](USER_GUIDE.md#first)。

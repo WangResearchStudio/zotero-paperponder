@@ -89,14 +89,64 @@
     prefRawSet(key, value);
   }
 
+  // One credential per profile, never stored in the preference branch.
+  // A synthetic origin keeps it separate from website and Zotero Sync logins.
+  const vault = { origin:"chrome://paper-lens", httpRealm:"Paper Lens API" };
+  let changingKey = false;
+  async function credentials() {
+    const rows = await Services.logins.searchLoginsAsync({...vault});
+    return rows.filter(row => row.origin === vault.origin && row.httpRealm === vault.httpRealm);
+  }
+
+  async function restoreKey() {
+    const endpoint = prefGet("zpaper.baseUrl", "");
+    if (!endpoint || prefGet("zpaper.apiKeySessionOnly", true)) return;
+    try {
+      if (api.normalizeBaseUrl(endpoint) !== endpoint ||
+          api.originOf(endpoint) !== prefGet("zpaper.authorizedOrigin", "")) return;
+      const rows = await credentials();
+      if (rows.length === 1 && rows[0].username === endpoint &&
+          endpoint === prefGet("zpaper.baseUrl", "")) setSessionApiKey(rows[0].password);
+    } catch (_) { /* Keep the input empty when the profile is locked. */ }
+  }
+
+  async function storeKey(endpoint, key, remember) {
+    if (changingKey) throw new Error("正在保存密钥，请稍后再试。");
+    changingKey = true;
+    try {
+      const rows = await credentials();
+      if (remember && key) {
+        const Login = new Components.Constructor("@mozilla.org/login-manager/loginInfo;1",
+          Components.interfaces.nsILoginInfo, "init");
+        const login = new Login(vault.origin, null, vault.httpRealm, endpoint, key, "", "");
+        // Zotero 10 exposes synchronous modification and removal.
+        if (!rows.length) await Services.logins.addLoginAsync(login);
+        else if (typeof Services.logins.modifyLoginAsync === "function")
+          await Services.logins.modifyLoginAsync(rows.shift(), login);
+        else Services.logins.modifyLogin(rows.shift(), login);
+      }
+      for (const row of rows) {
+        if (typeof Services.logins.removeLoginAsync === "function") await Services.logins.removeLoginAsync(row);
+        else Services.logins.removeLogin(row);
+      }
+      const check = await credentials();
+      if (remember && key ? (check.length !== 1 || check[0].username !== endpoint || check[0].password !== key)
+                         : check.length) throw Error();
+      prefSet("zpaper.apiKeySessionOnly", !(remember && key));
+    } catch (_) {
+      throw new Error("无法访问本机凭据库，请解锁后重试。");
+    } finally { changingKey = false; }
+  }
+
   function apiConfig() {
     return {
       provider: String(prefGet("zpaper.provider", "openai-compatible") || "openai-compatible"),
       baseUrl: String(prefGet("zpaper.baseUrl", "") || ""),
       model: String(prefGet("zpaper.model", "") || ""),
       apiKey: getSessionApiKey(),
+      rememberKey: prefGet("zpaper.rememberKey", true),
       authorizedOrigin: String(prefGet("zpaper.authorizedOrigin", "") || ""),
-      apiKeySessionOnly: true
+      apiKeySessionOnly: prefGet("zpaper.apiKeySessionOnly", true)
     };
   }
 
@@ -111,7 +161,7 @@
   }
 
   function saveApiConfig(config) {
-    // Persistence only receives non-secret metadata. The API key stays in this closure for the session.
+    // Persistence only receives non-secret metadata. Credentials are handled separately by storeKey.
     const input = config && typeof config === "object" ? config : {};
     const nextBaseUrl = api.normalizeBaseUrl(input.baseUrl);
     api.guardMetadata(input, sessionApiKey);
@@ -127,13 +177,14 @@
     prefSet("zpaper.baseUrl", nextBaseUrl);
     prefSet("zpaper.model", model);
     prefSet("zpaper.authorizedOrigin", authorizedOrigin);
-    prefSet("zpaper.apiKeySessionOnly", true);
+    prefSet("zpaper.rememberKey", !input.apiKeySessionOnly);
+
     return {
       provider,
       baseUrl: nextBaseUrl,
       model,
       authorizedOrigin,
-      apiKeySessionOnly: true
+      apiKeySessionOnly: prefGet("zpaper.apiKeySessionOnly", true)
     };
   }
 
@@ -151,7 +202,7 @@
       },
       getConfig: apiConfig,
       getSessionApiKey,
-      setSessionApiKey,
+      setSessionApiKey, storeKey,
       saveApiConfig,
       api,
       createClient: api.createClient,
@@ -181,6 +232,7 @@
 
   async function startup() {
     await Zotero.initializationPromise;
+    await restoreKey();
     dockManager = ZPA.dock.createDockManager(host);
     selectionCleanup = compat.registerSelectionListener(host.handleSelection);
     for (const window of Zotero.getMainWindows()) attach(window);
@@ -194,11 +246,11 @@
           preferencePaneID = result.paneID || "";
         } else {
           const message = result && result.error ? String(result.error) : "设置页注册失败";
-          if (typeof Zotero.debug === "function") Zotero.debug("Zotero 论文助手设置页注册失败：" + message);
+          if (typeof Zotero.debug === "function") Zotero.debug("Paper Lens设置页注册失败：" + message);
         }
       } catch (error) {
         const message = error && error.message ? String(error.message) : "未知错误";
-        if (typeof Zotero.debug === "function") Zotero.debug("Zotero 论文助手设置页注册异常：" + message);
+        if (typeof Zotero.debug === "function") Zotero.debug("Paper Lens设置页注册异常：" + message);
       }
     }
   }

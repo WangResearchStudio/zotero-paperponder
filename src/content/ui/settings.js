@@ -143,12 +143,17 @@
       add(control, "span", {class:"zpa-caption"}, title);
       return control;
     }
+    const row = add(form, "label", {style:"display:flex;align-items:center;gap:6px"});
+    const remember = add(row, "input", {type:"checkbox","data-setting":"remember",
+      style:"appearance:auto!important;width:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important"});
+    remember.checked = saved.rememberKey !== false;
+    add(row,"span",{},"在本机记住密钥");
     const reload = button("discover", "刷新模型");
     const test = button("test", "测试连接");
     const save = button("save", "保存设置");
     const clear = button("clear", "清除密钥");
     const status = add(form, "div", { class: "zpa-api-status", role: "status", "aria-live": "polite" });
-    add(form, "div", { class: "zpa-help" }, "密钥仅保留到退出 Zotero。地址与模型保存在本机。测试只发固定短句。点击全文功能会把可读正文和题录发给所选服务商，可能产生费用。");
+    add(form, "div", { class: "zpa-help" }, "勾选后保存在 Zotero 本机凭据库。地址与模型保存在本机。测试只发固定短句。点击全文功能会把可读正文和题录发给所选服务商，可能产生费用。");
     function show(text, kind = "info") {
       status.textContent = text;
       status.setAttribute("data-kind", kind);
@@ -166,7 +171,7 @@
     }
     function updateOrigin() {
       originText.textContent = origin() ? "密钥接收方  " + origin() : "请填写可信的 HTTPS 接口地址";
-      key.placeholder = reusable() ? "本次会话已设置，留空沿用" : "请输入当前域名的密钥";
+      key.placeholder = reusable() ? "已设置，留空沿用" : "请输入当前域名的密钥";
     }
     function choose(list, desired = "") {
       models = list;
@@ -185,7 +190,7 @@
     function read() {
       return {
         provider: provider.value.trim() || "openai-compatible", baseUrl: base.value.trim(),
-        authorizedOrigin: origin(), apiKey: key.value.trim(),
+        apiKeySessionOnly: !remember.checked, authorizedOrigin: origin(), apiKey: key.value.trim(),
         model: select.value || custom.value.trim()
       };
     }
@@ -269,20 +274,23 @@
     });
     custom.addEventListener("input", () => { manual = true; });
     reload.addEventListener("click", () => { manual = false; void lookup(); });
-    clear.addEventListener("click", () => {
+    clear.addEventListener("click", async () => {
       invalidate();
-      bridge.clearSessionApiKey();
+      try { await bridge.clearSessionApiKey(); }
+      catch (_) { return show("本机凭据未能清除，请解锁后重试。","error"); }
+      saved.hasSessionApiKey = false;
+      saved.apiKeySessionOnly = true;
       key.value = keyOrigin = "";
       manual = false;
       choose([]);
       custom.value = "";
       updateOrigin();
-      show("当前会话密钥已清除。");
+      show("本机与会话密钥已清除。");
     });
     async function run(testing) {
       if (disposed || busy || !check()) return;
       busy = true;
-      const controls = [provider, base, key, select, custom, reload, test, save, clear];
+      const controls = [provider, base, key, select, custom, remember, reload, test, save, clear];
       for (const el of controls) el.disabled = true;
       try {
         if (!manual && (timer !== null || activeLookup || !read().model)) {
@@ -296,12 +304,12 @@
           const result = await bridge.testConnection(read());
           if (!disposed) show(result.message + (result.ok ? " 请保存设置。" : ""), result.ok ? "success" : "error");
         } else {
-          const result = bridge.saveConfig(read());
+          const result = await bridge.saveConfig(read());
           Object.assign(saved, result);
           base.value = result.baseUrl;
           key.value = keyOrigin = "";
           updateOrigin();
-          show("已保存模型 " + result.model + "。重启 Zotero 后请重新输入密钥。", "success");
+          show(result.apiKeySessionOnly ? "设置已保存，密钥仅本次有效。" : "设置已保存，下次将自动读取本机密钥。", "success");
         }
       } catch (e) {
         show(api.redactText(e.message || "操作失败，请检查设置。", [key.value.trim()]), "error");
@@ -314,7 +322,7 @@
     save.addEventListener("click", () => void run(false));
     updateOrigin();
     choose([], saved.model);
-    show(notice || (reusable() ? "当前会话已设置密钥。" : "填写地址和密钥后会自动加载列表。"));
+    show(notice || (reusable() ? "已加载密钥，留空即可沿用。" : "填写地址和密钥后会自动加载列表。"));
     // Opening settings must not contact a provider.
     return () => { disposed = true; invalidate(); key.value = ""; };
   }

@@ -1,8 +1,8 @@
 zpaper-pane-header =
-    .label = 论文助手
+    .label = Paper Lens
 
 zpaper-pane-sidenav =
-    .tooltiptext = 论文助手
+    .tooltiptext = Paper Lens
 
 zpaper-section-settings =
     .tooltiptext = 设置

@@ -4,39 +4,45 @@ import json
 from pathlib import Path
 import re
 import zipfile
+import tempfile
+from localize import localize
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 
 
-def main():
+def build(source, language):
     entries = (ROOT / "scripts/files.txt").read_text(encoding="utf-8").splitlines()
-    files = list(SRC.rglob("*"))
-    actual = {p.relative_to(SRC).as_posix() for p in files if p.is_file()}
-    if SRC.is_symlink() or any(p.is_symlink() for p in files):
+    files = list(source.rglob("*"))
+    actual = {p.relative_to(source).as_posix() for p in files if p.is_file()}
+    if source.is_symlink() or any(p.is_symlink() for p in files):
         raise SystemExit("Refusing symlinks in src/")
     if len(entries) != len(set(entries)) or set(entries) != actual:
         raise SystemExit(f"Check scripts/files.txt for duplicates or mismatches: {set(entries) ^ actual}")
-    manifest = json.loads((SRC / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
     version = manifest["version"]
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version):
         raise SystemExit("Expected a three-part numeric version")
-    out = ROOT / "dist" / f"zotero-paper-assistant-{version}.xpi"
+    out = ROOT / "dist" / f"paper-lens-{version}-{language}.xpi"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w") as package:
         for name in entries:
             entry = zipfile.ZipInfo(name, (2026, 12, 23, 0, 0, 0))
             entry.create_system = 3
-            package.writestr(entry, (SRC / name).read_bytes(),
+            package.writestr(entry, (source / name).read_bytes(),
                              compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with zipfile.ZipFile(out) as package:
         if package.testzip() or package.namelist() != entries:
             raise SystemExit("Invalid archive")
         for name in entries:
-            if package.read(name) != (SRC / name).read_bytes():
+            if package.read(name) != (source / name).read_bytes():
                 raise SystemExit(f"File mismatch: {name}")
     print(hashlib.sha256(out.read_bytes()).hexdigest(), out.relative_to(ROOT))
 
 
 if __name__ == "__main__":
-    main()
+    build(SRC, "zh-CN")
+    with tempfile.TemporaryDirectory() as temp:
+        english = Path(temp) / "src"
+        localize(SRC, english)
+        build(english, "en-US")

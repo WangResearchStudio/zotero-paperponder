@@ -11,7 +11,7 @@
     const z = typeof Zotero !== "undefined" ? Zotero : doc.defaultView.Zotero;
     const bridge = z && z.ZPAPrefsBridge;
     if (!bridge?.bindForm) {
-      panel.textContent = "论文助手未就绪，请重启 Zotero。";
+      panel.textContent = "Paper Lens未就绪，请重启 Zotero。";
       return true;
     }
     root.setAttribute("data-zpa-bound", "true");

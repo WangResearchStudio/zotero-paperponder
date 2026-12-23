@@ -1,8 +1,8 @@
 zpaper-pane-header =
-    .label = Paper Assistant
+    .label = Paper Lens
 
 zpaper-pane-sidenav =
-    .tooltiptext = Paper Assistant
+    .tooltiptext = Paper Lens
 
 zpaper-section-settings =
     .tooltiptext = Settings

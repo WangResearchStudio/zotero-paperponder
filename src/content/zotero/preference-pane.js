@@ -23,7 +23,7 @@
     return {
       pluginID,
       id: PANE_ID,
-      label: "论文助手",
+      label: "Paper Lens",
       image: joinRoot(rootURI, "content/icons/icon20.svg"),
       src: joinRoot(rootURI, "content/preferences/preferences.xhtml"),
       scripts: [joinRoot(rootURI, "content/preferences/preferences.js")],
@@ -104,7 +104,8 @@
         model: String(input.model || ""),
         authorizedOrigin: String(input.authorizedOrigin || ""),
         hasSessionApiKey: Boolean(key),
-        apiKeySessionOnly: true
+        rememberKey: input.rememberKey !== false,
+        apiKeySessionOnly: input.apiKeySessionOnly !== false
       };
     }
 
@@ -136,7 +137,7 @@
       return needModel ? api.validateConfig(config) : config;
     }
 
-    function saveConfig(input) {
+    async function saveConfig(input) {
       const validated = resolveInput(input, true);
       const key = validated.apiKey;
       const persisted = {
@@ -144,8 +145,11 @@
         baseUrl: validated.baseUrl,
         model: validated.model,
         authorizedOrigin: validated.authorizedOrigin,
-        apiKeySessionOnly: true
+        apiKeySessionOnly: input.apiKeySessionOnly !== false
       };
+      if (!persisted.apiKeySessionOnly || !rawConfig().apiKeySessionOnly) {
+        await options.storeKey(validated.baseUrl, key, !persisted.apiKeySessionOnly);
+      }
       if (typeof options.saveApiConfig === "function") {
         options.saveApiConfig(Object.assign({}, persisted));
       }
@@ -159,7 +163,7 @@
         model: persisted.model,
         authorizedOrigin: persisted.authorizedOrigin,
         hasSessionApiKey: Boolean(key),
-        apiKeySessionOnly: true
+        apiKeySessionOnly: input.apiKeySessionOnly !== false
       };
     }
 
@@ -228,8 +232,9 @@
       }
     }
 
-    function clearSessionApiKey() {
+    async function clearSessionApiKey() {
       if (typeof options.setSessionApiKey === "function") options.setSessionApiKey("");
+      await options.storeKey("", "", false);
       return getConfig();
     }
 

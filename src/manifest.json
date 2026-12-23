@@ -1,9 +1,9 @@
 {
   "manifest_version": 2,
-  "name": "Zotero 论文助手",
-  "version": "0.1.15",
+  "name": "Paper Lens",
+  "version": "0.1.16",
   "description": "论文导读、方法与写作分析、资料提取、翻译及文献笔记",
-  "author": "Zotero 论文助手项目",
+  "author": "Paper Lens",
   "applications": {
     "zotero": {
       "id": "zotero-paper-assistant@local.invalid",

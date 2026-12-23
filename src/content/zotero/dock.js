@@ -346,7 +346,7 @@
         }
         this.host.bind(state, this);
       } catch (error) {
-        this.zotero?.debug?.("论文助手：侧栏加载异常 " + (error?.name || "Error") + " " + (error?.lineNumber || ""));
+        this.zotero?.debug?.("Paper Lens：侧栏加载异常 " + (error?.name || "Error") + " " + (error?.lineNumber || ""));
         // Keep the six local entry points usable even on a parser failure.
         const node = (parent, tag, cls, text) => {
           const el = this.createNode(state.document, tag);

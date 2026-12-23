@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="406" height="78" viewBox="0 0 406 78" role="img" aria-labelledby="title" lang="en">
+  <title id="title">An AI reading assistant for humanities and social science researchers using Zotero</title>
+  <style>
+    rect { fill: #faf5fb }
+    text { fill: #660874; font: 600 17px Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #2e2034 }
+      text { fill: #edb7f6 }
+    }
+  </style>
+  <rect width="100%" height="100%" rx="10"/>
+  <text x="50%" y="32">An AI reading assistant for humanities</text>
+  <text x="50%" y="57">and social science researchers using Zotero</text>
+</svg>

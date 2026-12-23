@@ -2,7 +2,10 @@
 
 # Paper Lens
 
-**An AI reading assistant for humanities and social science researchers using Zotero**
+<picture>
+  <source media="(max-width: 720px)" srcset="docs/brand/intro-en-small.svg">
+  <img src="docs/brand/intro-en.svg" alt="An AI reading assistant for humanities and social science researchers using Zotero">
+</picture>
 
 [简体中文](README.md)　·　**English**
 

@@ -2,7 +2,10 @@
 
 # Paper Lens
 
-*一款为人文社科研究者设计的 Zotero AI 辅助阅读插件*
+<picture>
+  <source media="(max-width: 720px)" srcset="docs/brand/intro-zh-small.svg">
+  <img src="docs/brand/intro-zh.svg" alt="一款为人文社科研究者设计的 Zotero AI 辅助阅读插件">
+</picture>
 
 **简体中文**　·　[English](README.en.md)
 

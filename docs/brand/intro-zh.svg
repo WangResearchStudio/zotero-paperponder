@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="60" viewBox="0 0 600 60" role="img" aria-labelledby="title" lang="zh">
+  <title id="title">一款为人文社科研究者设计的 Zotero AI 辅助阅读插件</title>
+  <style>
+    rect { fill: #faf5fb }
+    text { fill: #660874; font: 600 22px Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #2e2034 }
+      text { fill: #edb7f6 }
+    }
+  </style>
+  <rect width="100%" height="100%" rx="10"/>
+  <text x="50%" y="38">一款为人文社科研究者设计的 Zotero AI 辅助阅读插件</text>
+</svg>

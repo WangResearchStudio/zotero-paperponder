@@ -1,0 +1,17 @@
+/dist/
+*.xpi
+*.zip
+.env
+.env.*
+*~
+*.log
+*.sqlite*
+*.pem
+*.key
+*.crt
+*.p12
+*.pdf
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc

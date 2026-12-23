@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "Zotero 论文助手",
+  "version": "0.1.15",
+  "description": "论文导读、方法与写作分析、资料提取、翻译及文献笔记",
+  "author": "Zotero 论文助手项目",
+  "applications": {
+    "zotero": {
+      "id": "zotero-paper-assistant@local.invalid",
+      "update_url": "https://zotero-paper-assistant.invalid/updates.json",
+      "strict_min_version": "10.0",
+      "strict_max_version": "11.*"
+    }
+  }
+}

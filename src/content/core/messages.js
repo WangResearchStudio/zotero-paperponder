@@ -1355,6 +1355,15 @@ globalThis.ZPA.languageData = {
       "de": "Frage senden",
       "pt-BR": "Enviar pergunta"
     },
+    "——《孟子·告子上》": {
+      "en": "— Mencius, Gaozi I",
+      "ja": "——『孟子』告子上",
+      "ko": "— 『맹자』 고자 상",
+      "es": "— Mencio, Gaozi I",
+      "fr": "— Mencius, Gaozi I",
+      "de": "— Menzius, Gaozi I",
+      "pt-BR": "— Mêncio, Gaozi I"
+    },
     "心之官则思，思则得之，不思则不得也。": {
       "en": "The mind’s task is to think. By thinking we gain insight. Without thought, we do not.",
       "ja": "心の働きは考えることにある。考えれば悟り、考えなければ悟れない。",

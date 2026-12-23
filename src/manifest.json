@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Paper Lens",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "description": "论文导读、方法与写作分析、资料提取、翻译及文献笔记",
   "author": "Paper Lens",
   "applications": {

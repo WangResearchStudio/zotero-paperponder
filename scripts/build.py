@@ -17,6 +17,11 @@ def build(source):
         raise SystemExit("Refusing symlinks in src/")
     if len(entries) != len(set(entries)) or set(entries) != actual:
         raise SystemExit(f"Check scripts/files.txt for duplicates or mismatches: {set(entries) ^ actual}")
+    license_path = ROOT / "LICENSE"
+    if license_path.is_symlink() or not license_path.is_file() or "LICENSE" in entries:
+        raise SystemExit("Expected a single LICENSE file in the project root")
+    contents = {name: (source / name).read_bytes() for name in entries}
+    contents["LICENSE"] = license_path.read_bytes()
     manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
     version = manifest["version"]
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version):
@@ -24,16 +29,16 @@ def build(source):
     out = ROOT / "dist" / f"paper-lens-{version}.xpi"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w") as package:
-        for name in entries:
+        for name, data in contents.items():
             entry = zipfile.ZipInfo(name, (2026, 12, 23, 0, 0, 0))
             entry.create_system = 3
-            package.writestr(entry, (source / name).read_bytes(),
+            package.writestr(entry, data,
                              compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with zipfile.ZipFile(out) as package:
-        if package.testzip() or package.namelist() != entries:
+        if package.testzip() or package.namelist() != list(contents):
             raise SystemExit("Invalid archive")
-        for name in entries:
-            if package.read(name) != (source / name).read_bytes():
+        for name, data in contents.items():
+            if package.read(name) != data:
                 raise SystemExit(f"File mismatch: {name}")
     print(hashlib.sha256(out.read_bytes()).hexdigest(), out.relative_to(ROOT))
 

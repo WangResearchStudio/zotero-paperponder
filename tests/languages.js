@@ -64,6 +64,11 @@ for (const code of codes) {
   allLabels.add(labels.join("/"));
   const markup = ui.renderDockState({question:"My question 甲",selection:{text:"My PDF"}});
   assert.ok(markup.includes("My question 甲") && markup.includes(i18n.t("心之官则思，思则得之，不思则不得也。")));
+  const source = i18n.t("——《孟子·告子上》");
+  assert.ok(markup.includes(`<cite>${source}</cite>`));
+  assert.equal(markup.match(/class="pl-motto"/g).length, 1);
+  assert.ok(markup.indexOf('class="pl-motto"') < markup.indexOf('class="zpa-header"'));
+  assert.ok(!ui.renderDockState({settingsOpen:true}).includes('class="pl-motto"'));
   assert.equal(markup.match(/data-entry=/g).length,6);
   for (const key of strings) {
     if (code!=="zh-CN") assert.equal(typeof messages[key][code],"string",code+" "+key);

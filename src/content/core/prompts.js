@@ -36,7 +36,7 @@
     return {
       key,
       title: prompt.title,
-      version: text === prompt.text ? generated.promptVersion : "0.1.18-" + lang.code,
+      version: text === prompt.text ? generated.promptVersion : "0.1.19-" + lang.code,
       sourceSha256: text === prompt.text ? generated.sourceSha256 : undefined,
       promptSha256: text === prompt.text ? prompt.sha256 : undefined,
       text

@@ -2,65 +2,102 @@
 
 # Paper Lens
 
-**Read a difficult passage, check the evidence and save a note beside the paper in Zotero.**
+**An AI reading assistant for humanities and social science researchers using Zotero**
 
 [简体中文](README.md)　·　**English**
 
-[Install from scratch](docs/ENGLISH.md#install)　·　[Try the example](docs/ENGLISH.md#walkthrough)　·　[Privacy and costs](docs/ENGLISH.md#privacy)　·　[Version notes](docs/release/0.1.18.md#english)
+[Features](#features) · [Three-step setup](#install) · [Customize](#custom) · [User guide](docs/ENGLISH.md) · [Contribute](#support)
 
-Zotero 10 / 11 desktop　·　8 interface languages　·　Bring your own API key　·　Private build 0.1.18
+Zotero 10 / 11 desktop　·　8 interface languages　·　Bring your own API key　·　[MIT](LICENSE)
 
 </div>
 
-![Zotero 10 showing a fictional garden section and the Paper Lens answer about the view from B](docs/images/reading-en.png)
+**Which debate does this paper address? What sources does the author use? How far does the evidence support the conclusion?**
 
-<sub>Captured in Zotero. The site, diagram and measurements are fictional. A local mock service supplied the example responses. Download the [English PDF](docs/samples/demo-en.pdf) or [Chinese PDF](docs/samples/demo-zh.pdf). Both describe the same example.</sub>
+Paper Lens puts these questions beside the text in Zotero. Ask about a difficult passage, follow the argument back to its sources and save your annotations alongside the claims you have checked. Each note gives you material for a personal AI knowledge base.
 
-## Why does the pavilion disappear as you get closer?
+<p align="center">
+<img src="docs/images/home-en.png" width="360" alt="White Paper Lens sidebar with the Mencius quotation, six reading tools and a question box">
+</p>
 
-At A, you can see the roof over the wall. At B, you are closer to the pavilion, yet the roof is hidden. **Does the drawing prove that the designer meant to hide it?**
+<p align="center"><a href="packages/paper-lens-0.1.19.xpi"><strong>Get private build 0.1.19</strong></a>　·　<a href="docs/release/0.1.19.md#english">Changes and checksum</a></p>
 
-Ask how the sightline changes. Check the method and the evidence behind the answer. Then save a note that separates what the diagram shows from what you still need to find out.
+<a id="features"></a>
+## Features
 
-> The mind’s task is to think. By thinking we gain insight. Without thought, we do not.<br>
-> — Mencius, *Gaozi I*, translated for Paper Lens
-
-## First run
-
-1. [Install Zotero desktop](https://www.zotero.org/download/) and confirm that the major version is 10 or 11.
-2. Install the test XPI under **Tools → Plugins**. **There is no public release yet.** If you have the source, follow the [build instructions](docs/ENGLISH.md#package).
-3. Open the settings icon beside Paper Lens. Enter an HTTPS endpoint compatible with OpenAI Chat Completions, your key and a chat model. Test and save.
-4. Open the [fictional example](docs/samples/demo-en.pdf), select a passage and type a question. Enter sends it. Shift + Enter adds a line.
-
-**Check the scope below the question box.** A question includes the selected passage or, without a selection, all readable text from the paper. Analysis and comparison buttons send requests immediately. Your provider may charge for them.
-
-## Six tools on the home panel
-
-| Tool | What you can do | Material used |
+| Tool | Why use it? | What you get |
 | --- | --- | --- |
-| Quick Guide | Find the question, the answer and a passage worth rereading | Readable PDF text |
-| Methods | Examine the steps, strengths, limitations and conditions of use | Readable PDF text |
-| Reasoning | Follow the argument and pick a claim to examine | Readable text and eligible results from this paper |
-| Sources | Filter, copy or export cards for evidence such as quotations, figures and data | Selection if present, otherwise readable text |
-| Translate | Compare the original and translation, switch to translation only or copy it | Selection only |
-| Paper Note | Edit a six-section draft, save a child note or export Markdown | Readable text and eligible results from the same version. Annotations are appended locally |
+| **Quick Guide** | Identify the research question and decide whether to read closely | The debate, the proposed answer and passages to revisit |
+| **Methods** | Understand the research design and assess whether it suits your own project | Steps, strengths, weaknesses, assumptions and scope |
+| **Reasoning** | Follow the path from question to conclusion and find missing steps | Claims, supporting evidence and premises to examine |
+| **Sources** | Distinguish primary material, secondhand accounts and the author’s interpretation | Filterable cards for sources, concepts, quotations and data to copy or export |
+| **Translate** | Read difficult terminology and sentences alongside their original wording | Parallel text or a translation you can copy |
+| **Paper Note** | Build a collection of consistent, verifiable notes for a personal AI knowledge base | Six editable sections with locally appended annotations, saved as a child note or exported as Markdown |
 
-| Examine a method | Trace a claim | Edit a note |
+### Three ways to read more closely
+
+- **Ask as you read.** Select a sentence and press Enter to send a question. Shift + Enter starts a new line. Without a selection, the question includes readable full text. Each request stands alone. Previous and Next revisit earlier results.
+- **Check a claim.** Select a claim in Reasoning, then choose Check Argument. Follow an available page link and verify the context and printed page number before citing it.
+- **Keep your judgment in the record.** Add doubts and follow-up questions to the draft before clicking Save as Zotero child note. You can import reviewed Markdown into a compatible knowledge base. Paper Lens does not automatically index your library.
+
+<a id="install"></a>
+## Installation and setup
+
+### Step 1　Install Zotero desktop
+
+1. Download the desktop application from [Zotero](https://www.zotero.org/download/). The optional browser Connector helps collect references from websites.
+2. Run the installer on Windows. On macOS, open the DMG and drag Zotero into Applications. On Linux, extract the archive and run `./zotero` from the application directory.
+3. Launch Zotero. Check Help → About Zotero, or the Zotero menu on macOS. This build supports desktop **10.x and 11.x**.
+
+### Step 2　Install Paper Lens
+
+1. Sign in with a GitHub account that has access to this repository. Open [paper-lens-0.1.19.xpi](packages/paper-lens-0.1.19.xpi) and click **Download raw file** in the upper right. Keep the XPI intact.
+2. Open **Tools → Plugins** in Zotero. Drag the XPI into that window or choose **Install Plugin From File** from the gear menu.
+3. Complete the prompts. Check **Paper Lens 0.1.19** is enabled. Restart if prompted.
+4. Double-click a PDF to open it in the built-in reader. Expand the right sidebar and look for the purple book icon and Paper Lens. If the library is empty, [add your first attachment](docs/ENGLISH.md#first).
+
+### Step 3　Add your API key and test the connection
+
+1. Obtain an **HTTPS base URL, API key and chat model ID** from a trusted provider supporting OpenAI-compatible Chat Completions. The plugin includes no key or credits.
+2. Click the sliders beside Paper Lens and open **API Settings**. Enter the base URL first. Check **Key recipient** and the path. Include a version segment such as `/v1` if required. Omit the final `/chat/completions`. The example domain shown in the screenshot is a placeholder.
+3. Enter the key in **API key**. Select a chat model once the list loads. If the list is empty, use **Refresh models** or enter the exact model ID manually.
+4. Click **Test connection**, then **Save settings**. On a personal device, Remember key on this device makes it available on restart for the same profile and endpoint. Uncheck it before saving on a shared computer.
+5. Return to the reader. Select a short passage you have permission to send. Check for **Selection only**, type “Explain the key concept in this passage in one sentence” and press Enter. Look for the reply in the sidebar.
+
+**Check the material and cost before sending.** Requests may be billed immediately. Questions and Sources can use a selection. Quick Guide, Methods, Reasoning and Paper Note use readable full text. See [privacy and costs](docs/ENGLISH.md#privacy).
+
+<a id="custom"></a>
+## Settings and customization
+
+| Language and API | Edit an existing button | Add your own task |
 | :---: | :---: | :---: |
-| ![Sightline analysis and its limits](docs/images/researchMethods-en.png) | ![Research question and claim A1](docs/images/researchLogic-en.png) | ![Draft with save and export controls](docs/images/literatureNote-en.png) |
+| ![Language, endpoint and model](docs/images/settings-en.png) | ![Reorder tools and edit a prompt](docs/images/buttons-en.png) | ![Source criticism with its own scope and prompt](docs/images/custom-en.png) |
 
-## Beyond the six buttons
+- **Choose your tools.** Open Settings → Customize buttons. Rename, move or remove an existing tool. Choose **＋ Add** to create a replacement. Finish with **Save buttons**.
+- **Write your own prompts.** Editing a built-in prompt preserves its scope and output format. For a free-form response, add a new button and choose **Selection only** or **PDF Readable text**. Paper Lens attaches the material automatically.
+- **Restore defaults.** Use Discard changes for unsaved edits, Restore defaults to reset a built-in tool or Bring back default buttons to recover one you removed.
+- **Switch languages.** Follow Zotero or choose Simplified Chinese, English, Japanese, Korean, Spanish, French, German or Brazilian Portuguese. Changes take effect immediately. Your own labels and prompts stay as written.
 
-- **Ask about a passage.** Select a sentence or clear the selection to ask about the paper. Each question stands alone. Earlier replies are not sent automatically. Previous and Next revisit results for the current paper.
-- **Check Argument.** Choose a claim in Reasoning to inspect supporting evidence, alternative explanations and ways to tell them apart. Use a verified page link to check the PDF.
-- **Compare Papers.** Select two or more independent works in the library. Compare claims, sources and methods, disagreements and open questions. Optionally include theoretical context.
-- **Keep your own annotations.** Export annotations locally or review highlights and comments at the end of a note. A conflicting manual edit stops an overwrite.
-- **Customize the panel.** Rename, reorder, remove or add buttons and edit prompts. The same build supports Simplified Chinese, English, Japanese, Korean, Spanish, French, German and Brazilian Portuguese.
+**Try a Source criticism button.** Click ＋ Add, enter the name, choose Selection only, paste the following prompt and save. Select a quotation and run your new button.
 
-## Limits and help
+> Separate the source text, the author’s interpretation and what still needs verification. Quote only the selection. Flag missing evidence.
 
-Use PDFs with selectable text. Scans may need OCR. A figure card can draw on its caption and extracted text. Check the image itself, as well as quotations, page numbers and interpretations, before citing a result.
+[Full guide](docs/ENGLISH.md) · [Troubleshooting](docs/ENGLISH.md#faq) · [Version notes](docs/release/0.1.19.md#english)
 
-[Illustrated manual](docs/ENGLISH.md) · [Troubleshooting](docs/ENGLISH.md#faq) · [Privacy](docs/ENGLISH.md#privacy) · [Reporting a problem](docs/FEEDBACK.md#english) · [Build and verification](docs/ENGLISH.md#package)
+<a id="support"></a>
+## Contribute and support
 
-Desktop checks used Linux with Zotero 10.0.11 and 11.0, fictional documents and a local mock service. Windows, macOS and live provider output have not been fully verified. Paper Lens is an independent plugin.
+Report a problem or describe a reading task in Issues. Pull requests for translations, documentation and code are welcome. [Feedback template](docs/FEEDBACK.md#english) · [Build instructions](docs/ENGLISH.md#package)
+
+**If Paper Lens helps you, please give the project a ⭐ Star!**
+
+You can also support maintenance with a voluntary contribution via Alipay. Contributions do not unlock features or pay for model usage.
+
+<details>
+<summary>Show the Alipay QR code</summary>
+<p align="center"><img src="docs/support/alipay.webp" width="260" alt="Alipay QR code for voluntary contributions to Paper Lens"></p>
+</details>
+
+## License
+
+The project code is available under the [MIT License](LICENSE). Paper Lens is an independent Zotero plugin. The payment image is provided solely for voluntary support of this project.

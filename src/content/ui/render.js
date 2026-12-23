@@ -273,7 +273,7 @@
     const ask = `<footer class="zpa-ask"><textarea rows="2" data-role="question" aria-label="${T("论文提问")}" placeholder="${T("哪里没读懂？直接问 AI…")}" title="${T("Enter 发送，Shift + Enter 换行")}">` + escapeHtml(s.question || "") +
       `</textarea><div><small data-role="ask-context">` + (selected ? T("仅发送选文") : T("发送可读全文")) +
       `</small><span class="zpa-space"></span><button class="zpa-primary" title="${T("发送问题")}" aria-label="${T("发送问题")}" data-action="ask"` + (s.running ? ' disabled="disabled"' : "") + ">" + icon("arrow") +
-      `</button></div></footer><div class="pl-motto">${T("保留你思考的权利。")}</div>`;
+      `</button></div></footer><div class="pl-motto">${T("心之官则思，思则得之，不思则不得也。")}</div>`;
     const hint = `<div class="zpa-select-hint" role="status"` + (s.selectionHint ? "" : ' hidden="hidden"') + ">" + T("请先在 PDF 中选中文字，再点击按钮。") + "</div>";
     return '<div class="zpa-dock" lang="' + (globalThis.ZPA?.i18n?.code || "zh-CN") + '">' + (s.settingsOpen ? "" : header + nav + hint + renderHistory(s.historyInfo))
       + '<div class="zpa-scroll">' + (s.resultHtml || home()) + check + '</div>' + (s.settingsOpen ? "" : ask) + '</div>';
@@ -363,7 +363,7 @@
 .zpa-dock .zpa-ask>div{gap:3px;color:var(--m)}
 .zpa-dock .zpa-ask textarea[data-role="question"]{appearance:none!important;box-shadow:none!important;padding:3px 0!important;border:0!important;background:transparent!important;width:100%!important;line-height:18px!important;min-height:42px!important;height:42px!important;resize:none!important;color:inherit!important}
 .zpa-dock .zpa-ask{flex:none}
-.zpa-dock .pl-motto{flex:none;text-align:center;color:var(--m);opacity:.82;font-size:11px;line-height:22px;white-space:nowrap}
+.zpa-dock .pl-motto{flex:none;text-align:center;color:var(--m);opacity:.86;font-size:11px;line-height:1.55;padding:3px 12px 0;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
 .zpa-dock .pl-question{background:var(--soft);padding:9px 11px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px}
 .zpa-dock .zpa-scroll{min-height:60px}
 .zpa-dock-host .zpa-dock .zpa-ask button.zpa-primary{width:26px!important;height:26px!important;min-height:26px!important;padding:0!important}

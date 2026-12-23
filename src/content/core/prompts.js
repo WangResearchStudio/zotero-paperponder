@@ -36,7 +36,7 @@
     return {
       key,
       title: prompt.title,
-      version: text === prompt.text ? generated.promptVersion : "0.1.17-" + lang.code,
+      version: text === prompt.text ? generated.promptVersion : "0.1.18-" + lang.code,
       sourceSha256: text === prompt.text ? generated.sourceSha256 : undefined,
       promptSha256: text === prompt.text ? prompt.sha256 : undefined,
       text
@@ -102,7 +102,10 @@
   }
 
   function listPrompts() {
-    return generated.prompts.map((p) => ({ key: p.key, title: p.title, version: text === prompt.text ? generated.promptVersion : "0.1.17-" + lang.code, length: p.length, sha256: p.sha256 }));
+    return generated.prompts.map(({ key }) => {
+      const { title, version, text, promptSha256 } = promptFor(key);
+      return { key, title, version, length: text.length, sha256: promptSha256 };
+    });
   }
 
   return { generated, ALLOWED_INPUTS, getPrompt, promptFor, assertPromptIntegrity, validateInputScope, buildTaskPrompt, listPrompts };

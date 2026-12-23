@@ -50,11 +50,20 @@ for (const code of codes) {
   i18n.init(pref,"en-US",persist);
   assert.equal(i18n.code,code);
   assert.equal(i18n.options.length,9);
+  const catalog = prompts.listPrompts();
+  assert.deepEqual(catalog.map(p=>p.key), prompts.generated.prompts.map(p=>p.key));
+  for (const entry of catalog) {
+    const active = prompts.promptFor(entry.key);
+    assert.equal(entry.length, active.text.length);
+    assert.equal(entry.version, active.version);
+    assert.equal(entry.sha256, active.promptSha256);
+    if (code === "zh-CN") assert.equal(entry.sha256, prompts.getPrompt(entry.key).sha256);
+  }
   const labels = ui.PERSISTENT_ENTRIES.flat().map(e=>e.label);
   assert.equal(new Set(labels).size,6);
   allLabels.add(labels.join("/"));
   const markup = ui.renderDockState({question:"My question 甲",selection:{text:"My PDF"}});
-  assert.ok(markup.includes("My question 甲") && markup.includes(i18n.t("保留你思考的权利。")));
+  assert.ok(markup.includes("My question 甲") && markup.includes(i18n.t("心之官则思，思则得之，不思则不得也。")));
   assert.equal(markup.match(/data-entry=/g).length,6);
   for (const key of strings) {
     if (code!=="zh-CN") assert.equal(typeof messages[key][code],"string",code+" "+key);

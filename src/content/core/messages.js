@@ -1355,14 +1355,14 @@ globalThis.ZPA.languageData = {
       "de": "Frage senden",
       "pt-BR": "Enviar pergunta"
     },
-    "保留你思考的权利。": {
-      "en": "Reserve your right to think.",
-      "ja": "自分で考える権利を大切に。",
-      "ko": "스스로 생각할 권리를 지키세요.",
-      "es": "Conserva tu derecho a pensar.",
-      "fr": "Gardez le droit de penser par vous-même.",
-      "de": "Bewahre dir das Recht, selbst zu denken.",
-      "pt-BR": "Preserve seu direito de pensar."
+    "心之官则思，思则得之，不思则不得也。": {
+      "en": "The mind’s task is to think. By thinking we gain insight. Without thought, we do not.",
+      "ja": "心の働きは考えることにある。考えれば悟り、考えなければ悟れない。",
+      "ko": "마음의 역할은 생각하는 것이다. 생각하면 얻고, 생각하지 않으면 얻지 못한다.",
+      "es": "La función de la mente es pensar. Pensando comprendemos. Sin pensar, no.",
+      "fr": "Le rôle de l’esprit est de penser. Par la réflexion, on comprend. Sans elle, on ne comprend pas.",
+      "de": "Die Aufgabe des Geistes ist es, zu denken. Wer denkt, gewinnt Einsicht. Wer nicht denkt, dem bleibt sie verwehrt.",
+      "pt-BR": "A função da mente é pensar. Pensando, compreendemos. Sem pensar, não."
     },
     "请先在 PDF 中选中文字，再点击按钮。": {
       "en": "Select text in the PDF first.",

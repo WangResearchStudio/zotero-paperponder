@@ -4,7 +4,7 @@
 
 **简体中文** · [English](#english) · [常见问题](USER_GUIDE.md#faq)
 
-请优先使用空白 PDF 或可公开的简短文本复现。可在私有仓库允许的反馈渠道复制以下模板。涉及密钥或私人材料时先私下联系维护者，疑似泄露的密钥请在服务商端撤销。
+请优先使用空白 PDF 或可公开的简短文本复现。一般问题可在 [GitHub Issues](https://github.com/Wangshuaiqi11/zotero-paper-lens/issues) 中使用以下模板。涉及密钥或私人材料时先私下联系维护者，疑似泄露的密钥请在服务商端撤销。
 
 - 系统与版本、Zotero 完整版本、Paper Lens 版本、界面语言
 - 入口与范围（文库或阅读器，全文或选文，内置或自定义按钮）
@@ -19,7 +19,7 @@
 
 [简体中文](#chinese) · **English** · [Troubleshooting](ENGLISH.md#faq)
 
-Try a blank PDF or a short passage you may share. Copy the template into an available private project channel. Contact the maintainer privately about sensitive issues. Revoke any exposed key at the provider.
+Try a blank PDF or a short passage you may share. For ordinary reports, use the template in [GitHub Issues](https://github.com/Wangshuaiqi11/zotero-paper-lens/issues). Contact the maintainer privately about sensitive issues. Revoke any exposed key at the provider.
 
 - OS and version, exact Zotero and Paper Lens versions, interface language
 - Library or reader, selection or full text, built-in or custom button

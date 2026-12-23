@@ -23,7 +23,7 @@ Paper Lens 把这些问题放进 Zotero 阅读器右侧栏。你可以选中难�
 <img src="docs/images/home-zh.png" width="360" alt="Paper Lens 白底首页，顶部是《孟子》寄语，中间为六个阅读工具，下方可直接提问">
 </p>
 
-<p align="center"><a href="packages/paper-lens-0.1.19.xpi"><strong>获取 0.1.19 私有测试包</strong></a>　·　<a href="docs/release/0.1.19.md">版本说明与校验</a></p>
+<p align="center"><a href="https://github.com/Wangshuaiqi11/zotero-paper-lens/raw/009cc0150eabd2e651b84e5d39f44f3c160f8250/packages/paper-lens-0.1.19.xpi"><strong>下载 Paper Lens 0.1.19（XPI）</strong></a>　·　<a href="docs/release/0.1.19.md">版本说明与校验</a></p>
 
 <a id="features"></a>
 ## 功能特性
@@ -54,7 +54,7 @@ Paper Lens 把这些问题放进 Zotero 阅读器右侧栏。你可以选中难�
 
 ### 第二步　安装 Paper Lens
 
-1. 登录有仓库访问权限的 GitHub 账号，打开 [paper-lens-0.1.19.xpi](packages/paper-lens-0.1.19.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
+1. 点击[下载 XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/raw/009cc0150eabd2e651b84e5d39f44f3c160f8250/packages/paper-lens-0.1.19.xpi)。也可以打开 [paper-lens-0.1.19.xpi](packages/paper-lens-0.1.19.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
 2. 在 Zotero 菜单打开「工具 → 插件」，把 XPI 拖进窗口。也可点击窗口右上角的齿轮，选择「从文件安装插件」，找到刚下载的文件。
 3. 根据提示完成安装。检查列表中 **Paper Lens 0.1.19** 已启用，若提示重启就退出并重新打开 Zotero。
 4. 双击文库中的 PDF，用 Zotero 内置阅读器打开。展开右侧栏，找到紫色书本图标和 **Paper Lens**。空文库可先[添加一篇带 PDF 的文献](docs/USER_GUIDE.md#first)。
@@ -97,7 +97,6 @@ Paper Lens 把这些问题放进 Zotero 阅读器右侧栏。你可以选中难�
 也可以用支付宝自愿打赏，支持 Paper Lens 后续维护。打赏与插件功能、模型服务费用相互独立。
 
 <p align="center"><img src="docs/support/alipay.webp" width="260" alt="支持 Paper Lens 的支付宝收款码"></p>
-</details>
 
 ## 许可证
 

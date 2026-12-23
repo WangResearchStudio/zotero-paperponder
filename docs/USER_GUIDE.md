@@ -22,16 +22,16 @@
 <a id="package"></a>
 ## 第二步　安装 Paper Lens
 
-1. 登录有仓库访问权限的 GitHub 账号，打开 [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
+1. 点击[下载 XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/raw/009cc0150eabd2e651b84e5d39f44f3c160f8250/packages/paper-lens-0.1.19.xpi)。也可以打开 [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
 2. 在 Zotero 菜单打开「工具 → 插件」，把 XPI 拖进窗口。也可点击窗口右上角的齿轮，选择「从文件安装插件」，找到刚下载的文件。
 3. 根据提示完成安装。检查列表中 **Paper Lens 0.1.19** 已启用，若提示重启就退出并重新打开 Zotero。
 4. 双击文库中的 PDF，用 Zotero 内置阅读器打开。展开右侧栏，找到紫色书本图标和 **Paper Lens**。空文库可先[添加一篇带 PDF 的文献](USER_GUIDE.md#first)。
 
-**检查文件。** 若 Firefox 试图直接安装，取消后用下载图标保存文件。如果下载的是网页或登录页面，先登录并确认仓库权限。收到私发的同版本 XPI 可以直接安装。[核对 SHA-256](release/0.1.19.md#checksum)。
+**检查文件。** 若 Firefox 试图直接安装，取消后用下载图标保存文件。若下载成网页，请回到文件页点 **Download raw file**。[核对 SHA-256](release/0.1.19.md#checksum)。
 
 ### 只有源码时怎样构建
 
-GitHub 的 Code → Download ZIP 下载整个项目。解压后先检查 `packages` 文件夹，其中已有测试包便可直接安装。需要自行构建时，安装 [Python 3](https://www.python.org/downloads/)，在含 `src` 和 `scripts` 的目录打开终端，按系统选一条命令。
+GitHub 的 Code → Download ZIP 下载整个项目。解压后先检查 `packages` 文件夹，其中已有安装包便可直接安装。需要自行构建时，安装 [Python 3](https://www.python.org/downloads/)，在含 `src` 和 `scripts` 的目录打开终端，按系统选一条命令。
 
 ```sh
 # macOS 或 Linux

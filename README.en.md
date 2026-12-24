@@ -23,7 +23,7 @@ PaperPonder puts these questions beside the text in Zotero. Ask about a difficul
 <img src="docs/images/home-en.png" width="360" alt="White PaperPonder sidebar with the Mencius quotation, six reading tools and a question box">
 </p>
 
-<p align="center"><a href="https://github.com/Wangshuaiqi11/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi"><strong>Download PaperPonder 0.1.20 (XPI)</strong></a>　·　<a href="https://github.com/Wangshuaiqi11/zotero-paperponder/releases/tag/v0.1.20">Changes and checksum</a></p>
+<p align="center"><a href="https://github.com/WangResearchStudio/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi"><strong>Download PaperPonder 0.1.20 (XPI)</strong></a>　·　<a href="https://github.com/WangResearchStudio/zotero-paperponder/releases/tag/v0.1.20">Changes and checksum</a></p>
 
 <a id="features"></a>
 ## Features
@@ -54,7 +54,7 @@ PaperPonder puts these questions beside the text in Zotero. Ask about a difficul
 
 ### Step 2　Install PaperPonder
 
-1. [Download the XPI](https://github.com/Wangshuaiqi11/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi) or open [paperponder-0.1.20.xpi](packages/paperponder-0.1.20.xpi) and click **Download raw file** in the upper right. Keep the XPI intact.
+1. [Download the XPI](https://github.com/WangResearchStudio/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi) or open [paperponder-0.1.20.xpi](packages/paperponder-0.1.20.xpi) and click **Download raw file** in the upper right. Keep the XPI intact.
 2. Open **Tools → Plugins** in Zotero. Drag the XPI into that window or choose **Install Plugin From File** from the gear menu.
 3. Complete the prompts. Check **PaperPonder 0.1.20** is enabled. Restart if prompted.
 4. Double-click a PDF to open it in the built-in reader. Expand the right sidebar and look for the purple book icon and PaperPonder. If the library is empty, [add your first attachment](docs/ENGLISH.md#first).

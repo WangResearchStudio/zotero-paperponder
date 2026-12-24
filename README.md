@@ -94,10 +94,6 @@ PaperPonder 把这些问题放进 Zotero 阅读器右侧栏。你可以选中难
 
 **如果觉得有用，请给个 ⭐ Star 支持一下！**
 
-也可以用支付宝自愿打赏，支持 PaperPonder 后续维护。打赏与插件功能、模型服务费用相互独立。
-
-<p align="center"><img src="docs/support/alipay.webp" width="260" alt="支持 PaperPonder 的支付宝收款码"></p>
-
 ## 许可证
 
 项目代码采用 [MIT License](LICENSE)。

@@ -23,7 +23,7 @@ PaperPonder 把这些问题放进 Zotero 阅读器右侧栏。你可以选中难
 <img src="docs/images/home-zh.png" width="360" alt="PaperPonder 白底首页，顶部是《孟子》寄语，中间为六个阅读工具，下方可直接提问">
 </p>
 
-<p align="center"><a href="https://github.com/Wangshuaiqi11/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi"><strong>下载 PaperPonder 0.1.20（XPI）</strong></a>　·　<a href="https://github.com/Wangshuaiqi11/zotero-paperponder/releases/tag/v0.1.20">版本说明与校验</a></p>
+<p align="center"><a href="https://github.com/WangResearchStudio/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi"><strong>下载 PaperPonder 0.1.20（XPI）</strong></a>　·　<a href="https://github.com/WangResearchStudio/zotero-paperponder/releases/tag/v0.1.20">版本说明与校验</a></p>
 
 <a id="features"></a>
 ## 功能特性
@@ -54,7 +54,7 @@ PaperPonder 把这些问题放进 Zotero 阅读器右侧栏。你可以选中难
 
 ### 第二步　安装 PaperPonder
 
-1. 点击[下载 XPI](https://github.com/Wangshuaiqi11/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi)。也可以打开 [paperponder-0.1.20.xpi](packages/paperponder-0.1.20.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
+1. 点击[下载 XPI](https://github.com/WangResearchStudio/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi)。也可以打开 [paperponder-0.1.20.xpi](packages/paperponder-0.1.20.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
 2. 在 Zotero 菜单打开「工具 → 插件」，把 XPI 拖进窗口。也可点击窗口右上角的齿轮，选择「从文件安装插件」，找到刚下载的文件。
 3. 根据提示完成安装。检查列表中 **PaperPonder 0.1.20** 已启用，若提示重启就退出并重新打开 Zotero。
 4. 双击文库中的 PDF，用 Zotero 内置阅读器打开。展开右侧栏，找到紫色书本图标和 **PaperPonder**。空文库可先[添加一篇带 PDF 的文献](docs/USER_GUIDE.md#first)。

@@ -1,6 +1,6 @@
 # 版本记录
 
-这里记录版本变化。实际发布版本见 [GitHub Releases](https://github.com/Wangshuaiqi11/zotero-paperponder/releases)。
+这里记录版本变化。实际发布版本见 [GitHub Releases](https://github.com/WangResearchStudio/zotero-paperponder/releases)。
 
 ## 0.1.20　2026-12-24
 

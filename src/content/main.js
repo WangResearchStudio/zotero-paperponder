@@ -93,6 +93,7 @@
 
   // One credential per profile, never stored in the preference branch.
   // A synthetic origin keeps it separate from website and Zotero Sync logins.
+  // Keep the original credential key so upgrades reuse stored API keys.
   const vault = { origin:"chrome://paper-lens", httpRealm:"Paper Lens API" };
   let changingKey = false;
   async function credentials() {
@@ -287,11 +288,11 @@
           preferencePaneID = result.paneID || "";
         } else {
           const message = result && result.error ? String(result.error) : T("设置页注册失败");
-          if (typeof Zotero.debug === "function") Zotero.debug(T("Paper Lens设置页注册失败：") + message);
+          if (typeof Zotero.debug === "function") Zotero.debug(T("PaperPonder设置页注册失败：") + message);
         }
       } catch (error) {
         const message = error && error.message ? String(error.message) : T("未知错误");
-        if (typeof Zotero.debug === "function") Zotero.debug(T("Paper Lens设置页注册异常：") + message);
+        if (typeof Zotero.debug === "function") Zotero.debug(T("PaperPonder设置页注册异常：") + message);
       }
     }
   }

@@ -1,6 +1,6 @@
 # 开发与构建
 
-0.1.19 在 0.1.18 的已核验源码上修改。构建只需 Python 3 标准库。运行离线测试还需 Node.js，已测试 Python 3.12 和 Node.js 24。无需安装 npm 依赖或配置 API 密钥。
+0.1.20 在 0.1.19 的已核验源码上修改。构建只需 Python 3 标准库。运行离线测试还需 Node.js，已测试 Python 3.12 和 Node.js 24。无需安装 npm 依赖或配置 API 密钥。
 
 ## 从干净副本开始
 
@@ -14,9 +14,9 @@ python3 scripts/check.py
 
 构建脚本读取 `src/manifest.json` 中的版本号，按 `scripts/files.txt` 的顺序压缩。新增、删除或重命名源文件时同步更新清单。文件缺失、未列入清单、重复或存在符号链接时会停止。清单文件中的路径相对于 `src/`，因此 XPI 根目录直接包含 manifest.json。文档、测试、配置和 Git 元数据不进入安装包。
 
-### 0.1.19 多语言构建
+### 0.1.20 多语言构建
 
-仅生成 `dist/paper-lens-0.1.19.xpi`，含 36 个源码文件和根目录的 LICENSE，共 37 项。SHA-256 为 `d9729eb4edbdbe9c3336e2da5782f80c5ce21571c03560055c16100f02cb0b57`。
+仅生成 `dist/paperponder-0.1.20.xpi`，含 36 个源码文件和根目录的 LICENSE，共 37 项。SHA-256 为 `d63195151bbf4b0b84b1e3bcf4017413fb265f06cf895983dad446ea90a0e66f`。
 
 - `src/content/core/messages.js` 保存语言本名、界面字符串、非中文指令模板和章节标题。中文原文是查找键。仅向 T 传入开发者定义的静态字符串，用户文本和模型输出单独转义。
 - `core/i18n.js` 处理自动匹配、界面语言、内置任务的输出要求和笔记章节。写入 `zpaper.language` 后重绘表单和侧栏。内置按钮的默认值由当前语言生成，自定义值按原文保留。
@@ -53,7 +53,7 @@ python3 scripts/check.py
 
 ## 页面维护
 
-中英文首页对应 README.md 和 README.en.md，教程对应 USER_GUIDE.md 和 ENGLISH.md。更新一个入口时同步核对另一个入口的版本、功能范围、截图和锚点。[版本说明](release/0.1.19.md)按仓库内预览编排。发布新版本时，先将相对链接改为该版本可访问的固定链接，确认图片权限、安装包摘要和发布状态，再从无登录会话验证下载。不要在公开页面留下私有仓库地址或测试凭据。
+中英文首页对应 README.md 和 README.en.md，教程对应 USER_GUIDE.md 和 ENGLISH.md。更新一个入口时同步核对另一个入口的版本、功能范围、截图和锚点。[版本说明](release/0.1.20.md)按仓库内预览编排。发布新版本时，先将相对链接改为该版本可访问的固定链接，确认图片权限、安装包摘要和发布状态，再从无登录会话验证下载。不要在公开页面留下私有仓库地址或测试凭据。
 
 | 参考项目 | 本项目采用的做法 |
 | --- | --- |
@@ -61,4 +61,4 @@ python3 scripts/check.py
 | [PDF Translate](https://github.com/windingwind/zotero-pdf-translate) · [版本页](https://github.com/windingwind/zotero-pdf-translate/releases) | 分开写设置、排错、版本变化和已知限制 |
 | [Zotero Style](https://github.com/MuiseDestiny/zotero-style) | 首页保留简短入口，完整教程独立维护 |
 
-截图均来自 Paper Lens 测试环境。截图只展示插件，使用空白 PDF。仓库内 packages/ 下的安装包须与构建产物逐字节核对。收款码仅存于 docs/support/，不得打入 XPI。反馈前请参阅[脱敏清单](FEEDBACK.md)。
+截图均来自 PaperPonder 测试环境。截图只展示插件，使用空白 PDF。仓库内 packages/ 下的安装包须与构建产物逐字节核对。收款码仅存于 docs/support/，不得打入 XPI。反馈前请参阅[脱敏清单](FEEDBACK.md)。

@@ -1,4 +1,4 @@
-# Paper Lens 安装与使用指南
+# PaperPonder 安装与使用指南
 
 [返回首页](../README.md)　·　**简体中文**　·　[English](ENGLISH.md)
 
@@ -20,14 +20,14 @@
 打开「帮助 → 关于 Zotero」（macOS 在 Zotero 菜单下）核对版本。**本包适用于桌面端 10.x 和 11.x**。网页文库、手机端和浏览器扩展都不能加载本插件。
 
 <a id="package"></a>
-## 第二步　安装 Paper Lens
+## 第二步　安装 PaperPonder
 
-1. 点击[下载 XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/releases/download/v0.1.19/paper-lens-0.1.19.xpi)。也可以打开 [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
+1. 点击[下载 XPI](https://github.com/Wangshuaiqi11/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi)。也可以打开 [paperponder-0.1.20.xpi](../packages/paperponder-0.1.20.xpi)，点击文件页右上方的下载图标 **Download raw file**。将文件保存到电脑，保留 `.xpi` 后缀，无需解压。
 2. 在 Zotero 菜单打开「工具 → 插件」，把 XPI 拖进窗口。也可点击窗口右上角的齿轮，选择「从文件安装插件」，找到刚下载的文件。
-3. 根据提示完成安装。检查列表中 **Paper Lens 0.1.19** 已启用，若提示重启就退出并重新打开 Zotero。
-4. 双击文库中的 PDF，用 Zotero 内置阅读器打开。展开右侧栏，找到紫色书本图标和 **Paper Lens**。空文库可先[添加一篇带 PDF 的文献](USER_GUIDE.md#first)。
+3. 根据提示完成安装。检查列表中 **PaperPonder 0.1.20** 已启用，若提示重启就退出并重新打开 Zotero。
+4. 双击文库中的 PDF，用 Zotero 内置阅读器打开。展开右侧栏，找到紫色书本图标和 **PaperPonder**。空文库可先[添加一篇带 PDF 的文献](USER_GUIDE.md#first)。
 
-**检查文件。** 若 Firefox 试图直接安装，取消后用下载图标保存文件。若下载成网页，请回到文件页点 **Download raw file**。[核对 SHA-256](release/0.1.19.md#checksum)。
+**检查文件。** 若 Firefox 试图直接安装，取消后用下载图标保存文件。若下载成网页，请回到文件页点 **Download raw file**。[核对 SHA-256](release/0.1.20.md#checksum)。
 
 ### 只有源码时怎样构建
 
@@ -40,7 +40,7 @@ python3 scripts/build.py
 py -3 scripts/build.py
 ```
 
-选择生成的 `dist/paper-lens-0.1.19.xpi`。请勿直接改名或安装源码 ZIP。
+选择生成的 `dist/paperponder-0.1.20.xpi`。请勿直接改名或安装源码 ZIP。
 
 <a id="api"></a>
 ## 第三步　输入 API 并测试
@@ -48,7 +48,7 @@ py -3 scripts/build.py
 <img src="images/settings-zh.png" width="370" alt="接口设置。顶部选择语言，下面依次配置接收方、密钥和模型">
 
 1. 向你信任的模型服务商获取 **HTTPS 基础地址、API 密钥、聊天模型名称**。选择兼容 OpenAI Chat Completions 的服务。插件不附带密钥或调用额度。
-2. 点 Paper Lens 标题右侧的调节图标，进入「API 设置」。先填 API 地址，检查「密钥接收方」和路径。按服务商文档保留需要的 `/v1`，不追加 `/chat/completions`。截图中的示例域名不能用于连接。
+2. 点 PaperPonder 标题右侧的调节图标，进入「API 设置」。先填 API 地址，检查「密钥接收方」和路径。按服务商文档保留需要的 `/v1`，不追加 `/chat/completions`。截图中的示例域名不能用于连接。
 3. 核对无误后，将密钥粘贴到「API 密钥」栏。等待模型列表加载，选中聊天模型。列表为空时点「刷新模型」，也可手动输入完整模型 ID。
 4. 点「测试连接」，成功后点「保存设置」。个人电脑可勾选「在本机记住密钥」，下次在相同配置和地址下会自动读取。共用电脑请取消勾选再保存。
 5. 返回阅读器，选中一小段允许发送的文字。确认输入框下显示「仅发送选文」，输入「请用一句话解释这段话的核心概念」，按 Enter。回答出现在侧栏，说明配置完成。
@@ -72,7 +72,7 @@ py -3 scripts/build.py
 
 1. 打开「我的文库」。添加现有题录，或点新建条目，选择合适的文献类型并录入题名。
 2. 把电脑中的 PDF 拖到这条题录上，展开条目，双击下方的附件。只有独立 PDF 时，可右键创建父条目再补全题录。
-3. 确认 PDF 在 Zotero 内部打开，且文字可选中。在右侧栏点 Paper Lens。首次练习用有写入权限的个人文库，避免把草稿同步给群组成员。
+3. 确认 PDF 在 Zotero 内部打开，且文字可选中。在右侧栏点 PaperPonder。首次练习用有写入权限的个人文库，避免把草稿同步给群组成员。
 
 <img src="images/home-zh.png" width="350" alt="阅读工具与底部提问框">
 
@@ -99,7 +99,7 @@ py -3 scripts/build.py
 <a id="options"></a>
 ## 切换语言与自定义按钮
 
-点击 Paper Lens 标题旁的设置图标，也可打开 Zotero 设置里的 Paper Lens。顶部第一个下拉框就是语言选择器，列表按语言本名显示。选择后立即切换并自动保存，不用点「保存设置」，也不会请求模型。选错时重新打开第一项下拉框，选择「简体中文」即可。
+点击 PaperPonder 标题旁的设置图标，也可打开 Zotero 设置里的 PaperPonder。顶部第一个下拉框就是语言选择器，列表按语言本名显示。选择后立即切换并自动保存，不用点「保存设置」，也不会请求模型。选错时重新打开第一项下拉框，选择「简体中文」即可。
 
 - 默认跟随 Zotero。中文地区使用简体中文，葡语地区使用巴西葡萄牙语，未支持的语言使用英语。更改 Zotero 自身语言后，在下次启动插件时重新匹配。
 - 内置导读、方法、逻辑、资料和笔记会请求模型用所选语言回答。中文保留原精简提示词，其他语言使用英文指令指定目标语言。自定义提示词保留原文，已有结果、论文内容和已保存的笔记不会自动翻译。

@@ -26,7 +26,7 @@ def build(source):
     version = manifest["version"]
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version):
         raise SystemExit("Expected a three-part numeric version")
-    out = ROOT / "dist" / f"paper-lens-{version}.xpi"
+    out = ROOT / "dist" / f"paperponder-{version}.xpi"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w") as package:
         for name, data in contents.items():

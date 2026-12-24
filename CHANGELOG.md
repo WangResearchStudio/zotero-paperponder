@@ -1,6 +1,11 @@
 # 版本记录
 
-这里记录版本变化。实际发布版本见 [GitHub Releases](https://github.com/Wangshuaiqi11/zotero-paper-lens/releases)。
+这里记录版本变化。实际发布版本见 [GitHub Releases](https://github.com/Wangshuaiqi11/zotero-paperponder/releases)。
+
+## 0.1.20　2026-12-24
+
+- 插件更名为 PaperPonder，更新中英文文档、八种语言的界面及安装包。沿用插件 ID、偏好设置和本机密钥存储标识，可直接覆盖安装。
+- [本版说明](docs/release/0.1.20.md) · [安装包](packages/paperponder-0.1.20.xpi)
 
 ## 0.1.19　2026-12-23
 

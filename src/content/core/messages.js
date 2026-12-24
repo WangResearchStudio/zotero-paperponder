@@ -3029,14 +3029,14 @@ globalThis.ZPA.languageData = {
       "de": "Einstellungen nicht verfügbar",
       "pt-BR": "Configurações indisponíveis"
     },
-    "Paper Lens设置页注册失败：": {
-      "en": "Paper Lens settings error: ",
-      "ja": "Paper Lens · 設定を利用できません ",
-      "ko": "Paper Lens · 설정 사용 불가 ",
-      "es": "Paper Lens · Ajustes no disponibles ",
-      "fr": "Paper Lens · Réglages indisponibles ",
-      "de": "Paper Lens · Einstellungen nicht verfügbar ",
-      "pt-BR": "Paper Lens · Configurações indisponíveis "
+    "PaperPonder设置页注册失败：": {
+      "en": "PaperPonder settings error: ",
+      "ja": "PaperPonder · 設定を利用できません ",
+      "ko": "PaperPonder · 설정 사용 불가 ",
+      "es": "PaperPonder · Ajustes no disponibles ",
+      "fr": "PaperPonder · Réglages indisponibles ",
+      "de": "PaperPonder · Einstellungen nicht verfügbar ",
+      "pt-BR": "PaperPonder · Configurações indisponíveis "
     },
     "未知错误": {
       "en": "Unknown error",
@@ -3047,14 +3047,14 @@ globalThis.ZPA.languageData = {
       "de": "Unbekannter Fehler",
       "pt-BR": "Erro desconhecido"
     },
-    "Paper Lens设置页注册异常：": {
-      "en": "Paper Lens settings error: ",
-      "ja": "Paper Lens · 設定を利用できません ",
-      "ko": "Paper Lens · 설정 사용 불가 ",
-      "es": "Paper Lens · Ajustes no disponibles ",
-      "fr": "Paper Lens · Réglages indisponibles ",
-      "de": "Paper Lens · Einstellungen nicht verfügbar ",
-      "pt-BR": "Paper Lens · Configurações indisponíveis "
+    "PaperPonder设置页注册异常：": {
+      "en": "PaperPonder settings error: ",
+      "ja": "PaperPonder · 設定を利用できません ",
+      "ko": "PaperPonder · 설정 사용 불가 ",
+      "es": "PaperPonder · Ajustes no disponibles ",
+      "fr": "PaperPonder · Réglages indisponibles ",
+      "de": "PaperPonder · Einstellungen nicht verfügbar ",
+      "pt-BR": "PaperPonder · Configurações indisponíveis "
     },
     "当前 Zotero 版本不支持插件设置页": {
       "en": "This Zotero version does not support settings",
@@ -4073,8 +4073,8 @@ globalThis.ZPA.languageData = {
       "de": "Netzwerkfehler (HTTP 0)",
       "pt-BR": "Erro de rede (HTTP 0)"
     },
-    "Paper Lens：侧栏加载异常 ": {
-      "en": "Paper Lens sidebar error",
+    "PaperPonder：侧栏加载异常 ": {
+      "en": "PaperPonder sidebar error",
       "ja": "表示エラー。再度文献を選択してください。",
       "ko": "표시 오류. 논문을 다시 선택하세요.",
       "es": "Error de vista. Vuelve a seleccionar el artículo.",

@@ -24,7 +24,7 @@
     return {
       pluginID,
       id: PANE_ID,
-      label: "Paper Lens",
+      label: "PaperPonder",
       image: joinRoot(rootURI, "content/icons/icon20.svg"),
       src: joinRoot(rootURI, "content/preferences/preferences.xhtml"),
       scripts: [joinRoot(rootURI, "content/preferences/preferences.js")],

@@ -1,4 +1,4 @@
-# Paper Lens for Zotero · User guide
+# PaperPonder for Zotero · User guide
 
 [Home](../README.en.md)　·　[简体中文](USER_GUIDE.md)　·　**English**
 
@@ -20,14 +20,14 @@ Visit [Zotero Downloads](https://www.zotero.org/download/) and choose the deskto
 Check **Help → About Zotero** or the Zotero menu on macOS. This build targets **Zotero desktop 10.x and 11.x**. Web libraries, mobile apps and the browser extension cannot load this XPI.
 
 <a id="package"></a>
-## Step 2　Install Paper Lens
+## Step 2　Install PaperPonder
 
-1. [Download the XPI](https://github.com/Wangshuaiqi11/zotero-paper-lens/releases/download/v0.1.19/paper-lens-0.1.19.xpi) or open [paper-lens-0.1.19.xpi](../packages/paper-lens-0.1.19.xpi) and click **Download raw file** in the upper right. Keep the XPI intact.
+1. [Download the XPI](https://github.com/Wangshuaiqi11/zotero-paperponder/releases/download/v0.1.20/paperponder-0.1.20.xpi) or open [paperponder-0.1.20.xpi](../packages/paperponder-0.1.20.xpi) and click **Download raw file** in the upper right. Keep the XPI intact.
 2. Open **Tools → Plugins** in Zotero. Drag the XPI into that window or choose **Install Plugin From File** from the gear menu.
-3. Complete the prompts. Check **Paper Lens 0.1.19** is enabled. Restart if prompted.
-4. Double-click a PDF to open it in the built-in reader. Expand the right sidebar and look for the purple book icon and Paper Lens. If the library is empty, [add your first attachment](ENGLISH.md#first).
+3. Complete the prompts. Check **PaperPonder 0.1.20** is enabled. Restart if prompted.
+4. Double-click a PDF to open it in the built-in reader. Expand the right sidebar and look for the purple book icon and PaperPonder. If the library is empty, [add your first attachment](ENGLISH.md#first).
 
-**Check the file.** If Firefox tries to install the XPI, cancel and save it to disk. If you downloaded an HTML page, use **Download raw file** on the file page. [Verify SHA-256](release/0.1.19.md#checksum).
+**Check the file.** If Firefox tries to install the XPI, cancel and save it to disk. If you downloaded an HTML page, use **Download raw file** on the file page. [Verify SHA-256](release/0.1.20.md#checksum).
 
 ### Building from source
 
@@ -40,7 +40,7 @@ python3 scripts/build.py
 py -3 scripts/build.py
 ```
 
-Install the resulting `dist/paper-lens-0.1.19.xpi`. Keep the source ZIP separate.
+Install the resulting `dist/paperponder-0.1.20.xpi`. Keep the source ZIP separate.
 
 <a id="api"></a>
 ## Step 3　Add your API key and test the connection
@@ -48,7 +48,7 @@ Install the resulting `dist/paper-lens-0.1.19.xpi`. Keep the source ZIP separate
 <img src="images/settings-en.png" width="370" alt="Settings with the language selector, endpoint, key field and model picker">
 
 1. Obtain an **HTTPS base URL, API key and chat model ID** from a trusted provider supporting OpenAI-compatible Chat Completions. The plugin includes no key or credits.
-2. Click the sliders beside Paper Lens and open **API Settings**. Enter the base URL first. Check **Key recipient** and the path. Include a version segment such as `/v1` if required. Omit the final `/chat/completions`. The example domain shown in the screenshot is a placeholder.
+2. Click the sliders beside PaperPonder and open **API Settings**. Enter the base URL first. Check **Key recipient** and the path. Include a version segment such as `/v1` if required. Omit the final `/chat/completions`. The example domain shown in the screenshot is a placeholder.
 3. Enter the key in **API key**. Select a chat model once the list loads. If the list is empty, use **Refresh models** or enter the exact model ID manually.
 4. Click **Test connection**, then **Save settings**. On a personal device, Remember key on this device makes it available on restart for the same profile and endpoint. Uncheck it before saving on a shared computer.
 5. Return to the reader. Select a short passage you have permission to send. Check for **Selection only**, type “Explain the key concept in this passage in one sentence” and press Enter. Look for the reply in the sidebar.
@@ -62,7 +62,7 @@ The provider name is optional. Create the key in the provider’s developer cons
 
 1. In My Library, select an existing reference or create an item of the appropriate type and enter its title.
 2. Drag the PDF onto the reference. Expand the parent item and double-click the attachment. For a standalone PDF, right-click to create a parent item and complete the metadata.
-3. Check that the built-in reader opens and that you can select text. Expand Paper Lens in the right sidebar. Use a writable personal library to avoid sharing drafts with a group.
+3. Check that the built-in reader opens and that you can select text. Expand PaperPonder in the right sidebar. Use a writable personal library to avoid sharing drafts with a group.
 
 <img src="images/home-en.png" width="350" alt="Reading tools and question box">
 
